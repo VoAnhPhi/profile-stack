@@ -1,4 +1,3 @@
-import { BleedItems } from "@/components/playful/BleedItems";
 import Link from "next/link";
 import { SITE } from "@/content/site";
 import { Reveal } from "@/components/annotate/Reveal";
@@ -21,7 +20,6 @@ export function Hero() {
       id="top"
       className="shell relative flex min-h-svh flex-col justify-between pt-[5.5rem] pb-10 md:pt-[6.5rem]"
     >
-      <BleedItems preset="hero" />
 
       <Reveal className="flex flex-wrap items-center justify-between gap-4">
         <span className="label flex items-center gap-2 text-ink">

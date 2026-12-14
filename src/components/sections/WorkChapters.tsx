@@ -1,4 +1,3 @@
-import { BleedItems } from "@/components/playful/BleedItems";
 import { ScrambleText } from "@/components/playful/ScrambleText";
 import Link from "next/link";
 import { PROJECTS } from "@/content/projects";
@@ -23,7 +22,6 @@ import { WorkCover } from "@/components/work/WorkCover";
 export function WorkChapters() {
   return (
     <section id="work" className="relative section hairline">
-      <BleedItems preset="work" />
 
       <div className="shell flex flex-wrap items-end justify-between gap-6">
         <div>

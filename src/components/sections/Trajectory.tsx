@@ -1,6 +1,5 @@
 import { TRAJECTORY } from "@/content/trajectory";
 import { ScrambleText } from "@/components/playful/ScrambleText";
-import { BleedItems } from "@/components/playful/BleedItems";
 import { Reveal } from "@/components/annotate/Reveal";
 import { Sticker } from "@/components/annotate/Sticker";
 import { MarginNote } from "@/components/annotate/MarginNote";
@@ -31,7 +30,6 @@ const ENTRY_ICON: Record<string, IconName> = {
 export function Trajectory() {
   return (
     <section id="trajectory" className="relative shell section hairline">
-      <BleedItems preset="trajectory" />
 
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>

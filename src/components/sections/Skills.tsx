@@ -3,7 +3,6 @@ import { ScrambleText } from "@/components/playful/ScrambleText";
 
 import { useState } from "react";
 import { STACK } from "@/content/stack";
-import { BleedItems } from "@/components/playful/BleedItems";
 import { Reveal } from "@/components/annotate/Reveal";
 import { Sticker } from "@/components/annotate/Sticker";
 import { MarginNote } from "@/components/annotate/MarginNote";
@@ -44,7 +43,6 @@ export function Skills() {
 
   return (
     <section id="skills" className="relative shell section hairline">
-      <BleedItems preset="skills" />
 
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
