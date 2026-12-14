@@ -1,4 +1,3 @@
-import { BleedItems } from "@/components/playful/BleedItems";
 import { BUILD_PRINCIPLES, BUILD_STEPS, HOW_I_BUILD_HEADLINE, HOW_I_BUILD_LEAD } from "@/content/manifesto";
 import { Reveal } from "@/components/annotate/Reveal";
 import { LineWipe, WordBlur } from "@/components/annotate/TextReveal";
@@ -9,7 +8,6 @@ import { PortraitFlip } from "@/components/playful/PortraitFlip";
 export function Manifesto() {
 	return (
 		<section id="manifesto" className="relative shell section hairline">
-			<BleedItems preset="manifesto" />
 
 			<div className="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-20">
 				<div>

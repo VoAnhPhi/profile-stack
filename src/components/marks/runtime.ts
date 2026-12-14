@@ -70,16 +70,12 @@ export function setStill(still: boolean) {
 }
 
 /* --------------------------------------------------------------------------- */
-/* Slots                                                                        */
+/* Header slots                                                                 */
 
-/**
- * The boxes the 3D layer draws into: the header's two corners, and on the home page
- * the food switch in the bottom-left corner (BleedToggle).
- */
-export type SlotName = "mark" | "entry" | "food";
+export type SlotName = "mark" | "entry";
 type Slots = Readonly<Record<SlotName, HTMLElement | null>>;
 
-const NO_SLOTS: Slots = { mark: null, entry: null, food: null };
+const NO_SLOTS: Slots = { mark: null, entry: null };
 let slots: Slots = NO_SLOTS;
 const slotListeners = new Set<() => void>();
 

@@ -1,4 +1,3 @@
-import { BleedItems } from "@/components/playful/BleedItems";
 import { ScrambleText } from "@/components/playful/ScrambleText";
 import { SITE } from "@/content/site";
 import { Reveal } from "@/components/annotate/Reveal";
@@ -9,7 +8,6 @@ import { Icon } from "@/components/icons/Icon";
 export function Contact() {
   return (
     <section id="contact" className="relative shell section hairline">
-      <BleedItems preset="contact" />
 
       <Reveal as="p" className="label">
         Contact
