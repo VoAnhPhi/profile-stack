@@ -31,7 +31,7 @@ export const MARK_COPY: { id: MarkId; name: string; blurb: string }[] = [
   {
     id: "plane",
     name: "Paper plane",
-    blurb: "The same paper plane from the opening, now following your movement.",
+    blurb: "A folded paper plane that follows your movement.",
   },
 ];
 

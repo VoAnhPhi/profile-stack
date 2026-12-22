@@ -26,9 +26,8 @@ import { Placed, Rig, SmallMarks, nearness } from "./shared";
  * header (z-60), drawn on demand and paced by Pace below. Loaded in its own chunk
  * after hydration; until it arrives the header shows its 2D posters.
  *
- * The opening's plane used to be drawn here too, on a second canvas over the whole
- * window while the opening showed. It is flat now and the opening draws it itself
- * (OpeningPlane.tsx); the header draws its mark throughout, under the paper.
+ * The header draws its mark throughout, under the loading screen's paper, so it is
+ * simply there when the paper lifts.
  *
  * It also pumps the inputs every mark reads - pointer, scroll, scroll speed - on
  * the GSAP ticker that already drives Lenis, so the marks lean on the same clock
@@ -64,7 +63,7 @@ const HOVER_REACH = 36;
  *
  * It drew every frame, and that was most of what the page cost sitting still: on a phone
  * at 4x slowdown, 4.5ms a frame for two 40px marks, and through the opening, under paper
- * that hides it, on the frames the plane folds on. Now it draws while a pointer moves or
+ * that hides it. Now it draws while a pointer moves or
  * rests on a mark, the page scrolls or resizes, the chosen marks change or the opening
  * lifts off it, and for SETTLE after; never under the paper.
  *
@@ -79,7 +78,7 @@ function Pace() {
   const prefs = useHeaderPrefs();
   const slots = useSlots();
   const covered = phase === "grace" || phase === "showing";
-  const lifting = phase === "leaving" || phase === "landed";
+  const lifting = phase === "leaving";
 
   const until = useRef(0);
   const asleep = useRef(false);

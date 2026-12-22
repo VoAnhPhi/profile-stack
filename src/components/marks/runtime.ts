@@ -100,40 +100,19 @@ export function useSlots(): Slots {
 /* The opening                                                                  */
 
 /**
- *   grace    paper and the inline boot's count, before the opening's script has run
- *   showing  the count runs, the plane folds and flies
- *   leaving  the plane flies off and the paper fades
- *   landed   the paper is gone; the flown plane has a beat left to clear the frame
+ *   grace    the loading screen, before the opening's script has run
+ *   showing  waiting for the page
+ *   leaving  the paper fades
  *   done     the page is the reader's
  */
-export type OpeningPhase = "grace" | "showing" | "leaving" | "landed" | "done";
-
-/** Per-frame values the mark layer draws from. Owned and written by Opening. */
-export const OPENING = {
-  /** The count, 0 to 1. The plane folds over the first part of it, then flies. */
-  progress: 0,
-  /** The plane's exit, off the edge of the window, 0 to 1. */
-  flight: 0,
-};
+export type OpeningPhase = "grace" | "showing" | "leaving" | "done";
 
 /**
- * Where a tap asked the plane to fly, in viewport px, and until when (performance.now()).
- * A touch screen has no pointer to follow, so the reader points by tapping instead.
- */
-export const FLIGHT_TARGET = { x: 0, y: 0, until: 0 };
-
-export function aimFlight(x: number, y: number, holdFor = 2600) {
-  FLIGHT_TARGET.x = x;
-  FLIGHT_TARGET.y = y;
-  FLIGHT_TARGET.until = performance.now() + holdFor;
-}
-
-/**
- * How the last run went, for the studio to explain: ran its course, cut off at the cap
- * with the page still loading, or ended early by the reader.
+ * How the last run went, for the studio to explain: the page came in, or it was cut off
+ * at the cap with the page still loading.
  */
 export type OpeningReport = Readonly<{
-  outcome: "shown" | "capped" | "skipped";
+  outcome: "shown" | "capped";
   readyAt: number;
   shownFor: number;
 }>;
@@ -169,15 +148,6 @@ function subscribeOpening(listener: () => void) {
 
 export function useOpening(): OpeningState {
   return useSyncExternalStore(subscribeOpening, getOpening, () => INITIAL_OPENING);
-}
-
-export function setOpeningValues(values: Partial<typeof OPENING>) {
-  Object.assign(OPENING, values);
-}
-
-/** Where the opening's plane folds: centred, raised by `lift`, and `size` px tall. */
-export function openingStage(vw: number, vh: number) {
-  return { size: Math.min(vh * 0.34, vw * 0.5, 300), lift: Math.min(vh * 0.06, 48) };
 }
 
 /**
