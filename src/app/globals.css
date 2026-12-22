@@ -490,29 +490,30 @@ html[data-marks="ready"] .mark-slot__poster {
 /* ---------------------------------------------------------------------------
    Opening
 
-   A paper sky over the first paint, a count, and the name. Opening.tsx owns the
-   policy and the motion; the mark in the middle is drawn by the mark layer's own
-   canvas above this (z 95).
+   The loading screen: the name and a thin running line on paper. Opening.tsx only
+   decides when it goes.
 
    Styled to survive without JS: with scripting off it is never shown, and should
-   the script fail, the failsafe below lifts the paper at the opening's own cap.
-   Opening.tsx cancels the failsafe the moment it mounts. It used to fire at 3s,
-   which on a slow phone was before the script had arrived: the paper lifted on a
-   page not yet drawn, then came back once the script ran. The inline script in
-   layout.tsx hides it before first paint for a session that has seen it, and
-   under `reduce` it is never shown at all.
+   the script fail, the failsafe below lifts the paper at the cap. Opening.tsx
+   cancels the failsafe the moment it mounts. The inline script in layout.tsx hides
+   it before first paint for a session that has seen it, and under `reduce` it is
+   never shown at all.
 --------------------------------------------------------------------------- */
 
 .opening {
   position: fixed;
   inset: 0;
   z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background: var(--canvas);
   pointer-events: none;
-  /* Its box is the viewport whatever is in it, so the count changing every few frames
-     lays out the paper alone, not the page under it. */
   contain: strict;
-  /* CAP in openingBoot.ts. */
-  animation: opening-failsafe 0s linear 11s forwards;
+  /* CAP in openingPolicy.ts. */
+  animation: opening-failsafe 0s linear 6s forwards;
 }
 
 @media (scripting: none) {
@@ -532,255 +533,36 @@ html[data-opening="skip"] .opening {
   display: none;
 }
 
-.opening__ground {
-  position: absolute;
-  inset: 0;
-  background: var(--canvas);
-}
-
-/* The sky (OpeningSky.tsx). One paper throughout, a shade darker toward the front, the
-   layers told apart by the shadow each casts upward on the one behind. The near band is
-   as dark as it goes: the muted label over it keeps 4.5:1. */
-.sky {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: linear-gradient(#f6f3ed, var(--canvas) 55%);
-}
-
-/* Rises with the count, which the boot and Opening.tsx write to `--p`; fully up when
-   the page is in. `translate`, so the exit's transform composes with it. */
-.sky__sun {
-  position: absolute;
-  left: 66%;
-  bottom: 36vh;
-  width: clamp(36px, 5vmin, 56px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--accent);
-  opacity: 0.92;
-  translate: 0 calc((1 - var(--p, 0)) * 5vh);
-}
-
-/* Each layer: an outer box that comes in (CSS here, at first paint) and goes out
-   (Opening.tsx), and an inner one that sways against the plane. `translate` for the
-   entrance and `transform` for the rest, so neither overrides the other; `backwards`,
-   so the entrance holds nothing once it is done. */
-.sky__rise {
-  position: absolute;
-}
-
-.sky__drift {
-  width: 100%;
-  height: 100%;
-  will-change: transform;
-}
-
-.sky__drift svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Wider than the window by the furthest sway, so no edge shows. */
-.sky__band {
-  left: -48px;
-  right: -48px;
-  bottom: -2px;
-  animation: sky-rise 0.8s var(--ease-editorial) backwards;
-}
-
-.sky__band--far {
-  height: 44vh;
-  fill: #f3efe8;
-  filter: drop-shadow(0 -1px 0 rgb(255 255 255 / 0.9)) drop-shadow(0 -5px 10px rgb(80 62 34 / 0.07));
-  animation-delay: 0.08s;
-}
-
-.sky__band--mid {
-  height: 31vh;
-  fill: #efeae1;
-  filter: drop-shadow(0 -1px 0 rgb(255 255 255 / 0.9)) drop-shadow(0 -6px 14px rgb(80 62 34 / 0.09));
-  animation-delay: 0.19s;
-}
-
-.sky__band--near {
-  height: 18vh;
-  fill: #ebe6dc;
-  filter: drop-shadow(0 -1px 0 rgb(255 255 255 / 0.9)) drop-shadow(0 -8px 18px rgb(80 62 34 / 0.11));
-  animation-delay: 0.3s;
-}
-
-.sky__cloud {
-  filter: drop-shadow(0 4px 8px rgb(80 62 34 / 0.1)) drop-shadow(0 0 0.5px rgb(80 62 34 / 0.25));
-  animation: sky-float 0.8s var(--ease-editorial) backwards;
-}
-
-.sky__cloud--left {
-  left: 9%;
-  top: 26vh;
-  width: clamp(120px, 16vw, 240px);
-  fill: #fefdfb;
-  animation-delay: 0.46s;
-}
-
-.sky__cloud--right {
-  right: 7%;
-  top: 17vh;
-  width: clamp(90px, 11vw, 170px);
-  fill: #fdfcf9;
-  animation-delay: 0.3s;
-}
-
-/* Over the whole sky, still while the layers under it sway. A noise tile darkened to
-   the paper's own brown, a few percent deep. Plain alpha, not `multiply` as the page's
-   grain is: on paper this light the two come within 1% of each other, and a blend
-   over layers that move would be redone across the window every frame. */
-.sky__grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.5;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .39  0 0 0 0 .33  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-@keyframes sky-rise {
-  from {
-    translate: 0 100%;
-  }
-}
-
-@keyframes sky-float {
-  from {
-    opacity: 0;
-    translate: 0 18px;
-  }
-}
-
-/* Text round the paper, set in its corners like an editorial page's running heads and
-   kept uneven on purpose: small labels in three corners, the count large in the fourth.
-   The frame fades as one; each corner arrives on its own (Opening.tsx). */
-.opening__frame {
-  position: absolute;
-  inset: 0;
-}
-
-/* They arrive from the first paint, one after another round the page, by CSS: on a
-   slow phone the script that used to bring them in landed seconds after the paper,
-   and the paper sat blank until it did. A replay brings them in from script. */
-.opening__corner {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  color: var(--muted);
-  opacity: 0;
-  animation: opening-corner 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.15s both;
-}
-
-.opening__corner--tr {
-  animation-delay: 0.24s;
-}
-
-.opening__corner--br {
-  animation-delay: 0.33s;
-}
-
-@keyframes opening-corner {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.opening__corner--tl {
-  top: 1.4rem;
-  left: var(--gutter);
-}
-
-.opening__corner--tr {
-  top: 1.4rem;
-  right: var(--gutter);
-}
-
-.opening__corner--br {
-  bottom: 1rem;
-  right: var(--gutter);
-  align-items: flex-end;
-  gap: 0.25rem;
-}
-
 .opening__name {
   font-size: clamp(1.625rem, 2.6vw, 2.5rem);
-  line-height: 1;
+  line-height: 1.2;
   color: var(--ink);
 }
 
-.opening__count {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(5rem, 13vw, 10.5rem);
-  line-height: 0.8;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
+.opening__line {
+  position: relative;
+  width: 7.5rem;
+  height: 2px;
+  overflow: hidden;
+  background: var(--divider);
 }
 
-/* The plane (OpeningPlane.tsx). At first paint a sheet in the middle, raised and sized
-   as `openingStage` (runtime.ts) has the flight start it; Opening.tsx moves, sizes and
-   turns it from there, its transform replacing the raise here and keeping the centring.
-   The centring is in the transform, not a `translate` beside it: the CSS build drops a
-   `translate` that shares a rule with a `transform`. Lines in the drawing's own units,
-   `--plane-ink`, which Opening.tsx sets against the plane's scale so they come to the
-   same light weight on the table and in the air; until it runs, what that comes to on
-   the table at its largest. */
-.opening__plane {
+.opening__line::after {
+  content: "";
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(34vh, 50vw, 300px);
-  aspect-ratio: 1;
-  transform: translate(-50%, calc(-50% - min(6vh, 48px)));
-  pointer-events: none;
-  /* No will-change: as a layer of its own it was drawn once at full size and the bitmap
-     shrunk for the air, and on a 1x screen its thin lines broke into dots. Drawn again
-     at the size it is, each frame, they stay whole; it is a few hundred px of SVG.
-     The shadow of a sheet lying flat: short and light. OpeningPlane.tsx lifts it as the
-     sheet folds (AS_SHEET, AS_PLANE there). */
-  filter: drop-shadow(0 2px 5px rgb(60 48 30 / 0.09));
+  inset: 0;
+  width: 40%;
+  background: var(--accent);
+  animation: opening-line 1.1s ease-in-out infinite;
 }
 
-.opening__plane svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-/* The 3D plane's paper, lit and in shade (PaperPlane.tsx). */
-.opening__plane-body {
-  fill: #fdfbf6;
-  stroke: var(--ink-soft);
-  stroke-width: var(--plane-ink, 0.0043);
-  stroke-linejoin: round;
-  /* A sheet's edge is faint; it darkens to the plane's ink as it folds. */
-  stroke-opacity: 0.3;
-}
-
-.opening__plane-shade {
-  fill: #e6e0d4;
-}
-
-.opening__plane-lines {
-  fill: none;
-  stroke: var(--ink-soft);
-  stroke-width: calc(var(--plane-ink, 0.0043) * 0.75);
-  stroke-linecap: round;
-  stroke-opacity: 0.5;
+@keyframes opening-line {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
 }
 
 html.is-opening,
@@ -791,7 +573,7 @@ html.is-opening body {
 /* From the first paint of a first visit to the paper's last frame (layout.tsx sets it,
    Opening.tsx lifts it). The paper is fixed, and a fixed box stops short of the
    scrollbar's gutter, which `scrollbar-gutter: stable` keeps even with the page locked:
-   a strip of plain page down the right of the sky. So the gutter goes for the while,
+   a strip of plain page down the right of the paper. So the gutter goes for the while,
    and its width comes back as padding, which keeps the page under the paper the width
    it will be once the scrollbar returns, and as `--opening-inset`, which does the same
    for the window-wide fixed layers. Without it, all of them stepped 7.5px as the
@@ -808,28 +590,11 @@ html.opening-lock {
   right: var(--opening-inset, 0px);
 }
 
-/* While it runs the paper takes the pointer: a tap points the plane, and a click can no
-   longer land on a link of the page hidden under it. No browser gesture either - a
-   drag on a phone would pull the page to refresh. */
+/* While it runs the paper takes the pointer, so a click cannot land on a link of the
+   page hidden under it, and a drag on a phone cannot pull the page to refresh. */
 html.is-opening .opening {
   pointer-events: auto;
   touch-action: none;
-}
-
-/* Top right, first thing in its corner, where a skip usually is. */
-.opening__skip {
-  opacity: 0;
-  padding: 0.55rem 0.95rem;
-  border: 1px solid var(--divider);
-  border-radius: 999px;
-  background: var(--canvas);
-  color: var(--ink);
-  transition: border-color var(--dur-hover) var(--ease-editorial);
-}
-
-.opening__skip:hover,
-.opening__skip:focus-visible {
-  border-color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,7 +10,7 @@ import { MarkLayerMount } from "@/components/marks/MarkLayerMount";
 import { MarkLogos } from "@/components/marks/MarkLogos";
 import { InkFilter } from "@/components/icons/InkFilter";
 import { PaperField } from "@/components/playful/PaperField";
-import { CAP, OPENING_BOOT } from "@/components/chrome/openingBoot";
+import { CAP } from "@/components/chrome/openingPolicy";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -49,7 +49,7 @@ export const viewport: Viewport = {
  * the page with no paper at all rather than a flash of it until hydration.
  *
  * So does the CV. "View CV" opens it in a new tab, which starts a session of its own,
- * and a reader who asked for the CV should not sit through the loader first.
+ * and a reader who asked for the CV should not sit through the loading screen first.
  *
  * Any other visit is locked from here (`opening-lock`, globals.css): no scrolling the
  * page under the paper, and no scrollbar gutter, so the paper covers the whole window.
@@ -72,8 +72,7 @@ export default function RootLayout({
       <body>
         <script dangerouslySetInnerHTML={{ __html: OPENING_SKIP }} />
         {/*
-          The ground is CSS. WebGL is confined to the header's two marks and the
-          opening, drawn by a layer that arrives in its own chunk after hydration;
+          The ground is CSS. WebGL is confined to the header's two marks, drawn by a layer that arrives in its own chunk after hydration;
           the page itself renders and reads without it.
         */}
         <InkFilter />
@@ -82,8 +81,6 @@ export default function RootLayout({
         <Cursor />
         <SmoothScroll>
           <Opening />
-          {/* Right after the opening's markup, so its count and clock exist when it runs. */}
-          <script dangerouslySetInnerHTML={{ __html: OPENING_BOOT }} />
           {children}
           <MarkLayerMount />
         </SmoothScroll>

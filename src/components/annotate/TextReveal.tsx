@@ -30,7 +30,7 @@ type Common = {
 /**
  * Whether the opening has finished, and from then on. Until it has, the page is under
  * its paper: no reveal can be seen, and splitting there, about 150ms on a phone, only
- * took frames from the plane folding over it.
+ * took time from the load.
  */
 function useOpened() {
   const { phase } = useOpening();

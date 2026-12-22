@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import { ENTRY_COPY, MARK_COPY } from "@/content/marks";
-import { CAP } from "@/components/chrome/openingBoot";
+import { CAP } from "@/components/chrome/openingPolicy";
 import {
   resetPrefs,
   setPrefs,
@@ -46,13 +46,13 @@ const CONNECTIONS = [
 ] as const;
 type ConnectionId = (typeof CONNECTIONS)[number]["id"];
 
-/** A duration in ms as the rules print it: "7.8 s". */
+/** A duration in ms as the rules print it: "6 s". */
 const seconds = (ms: number) => `${ms / 1000} s`;
 
 const RULES = [
-  ["First visit", "On a first visit, the paper plane folds while the page loads."],
-  ["Play", "Move your cursor or tap to guide the plane."],
-  ["Skip", "Press Esc or choose Skip to go straight to the page."],
+  ["First visit", "A loading screen covers the page until the first screen is ready."],
+  ["Once", "It does not come back for the rest of the visit."],
+  ["Limit", "A slow connection gets the page after a few seconds anyway."],
 ] as const;
 
 /* Preview drives, one per card, outside React like every other mark input. */
@@ -77,14 +77,12 @@ const ENTRY_STAGE: Record<EntryId, Drive> = {
 };
 
 function describe(report: OpeningReport | null) {
-  if (!report) return "Replays the opening a first visit gets, against the connection you pick.";
+  if (!report) return "Replays the loading screen a first visit gets, against the connection you pick.";
   switch (report.outcome) {
     case "shown":
-      return `Ready at ${report.readyAt} ms. Shown for ${report.shownFor} ms, then the plane flew off.`;
+      return `Ready at ${report.readyAt} ms. Shown for ${report.shownFor} ms.`;
     case "capped":
       return `Still loading at ${seconds(CAP)}, so the page was handed over anyway. The rest would load behind it.`;
-    case "skipped":
-      return `Skipped after ${report.shownFor} ms. The page would have been ready at ${report.readyAt} ms.`;
   }
 }
 
@@ -208,8 +206,8 @@ export function Studio() {
         Make the header <span className="italic text-accent">your own.</span>
       </h1>
       <p className="text-lead mt-6 max-w-[56ch] text-ink-soft">
-        Choose the small objects shown in the corners of the site and replay the opening
-        animation. Your choices stay in this browser.
+        Choose the small objects shown in the corners of the site and replay the loading
+        screen. Your choices stay in this browser.
       </p>
 
       <section aria-labelledby="studio-mark" className="mt-20">
@@ -308,11 +306,10 @@ export function Studio() {
 
       <section aria-labelledby="studio-opening" className="mt-24">
         <h2 id="studio-opening" className="font-display text-title">
-          The opening
+          The loading screen
         </h2>
         <p className="mt-3 max-w-[60ch] text-ink-soft">
-          The opening runs once per visit. It follows the real loading progress, and you
-          can skip it at any time.
+          It runs once per visit and leaves as soon as the page has loaded.
         </p>
 
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
@@ -333,7 +330,7 @@ export function Studio() {
             onClick={() => requestReplay(CONNECTIONS.find((c) => c.id === connection)?.readyAt ?? 1500)}
             className="rounded-full bg-ink px-5 py-2.5 text-[0.9375rem] text-canvas transition-colors duration-150 hover:bg-accent disabled:opacity-40"
           >
-            Replay opening
+            Replay loading
           </button>
         </div>
         <p aria-live="polite" className="mt-5 max-w-[70ch] text-ink-soft">
