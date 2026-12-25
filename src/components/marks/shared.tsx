@@ -18,17 +18,18 @@ import type { Drive } from "./runtime";
  */
 
 /**
- * Colours, each from where it was read. Tokens come from globals.css; the rest were
- * sampled from the site's own images, never picked by eye.
+ * Colours of the objects themselves: warm paper, ink and one red. Theirs, not the page's
+ * - the page is plain white and its tokens are in globals.css - apart from the accent,
+ * which is the same red. The rest were sampled from images, never picked by eye.
  */
 export const PALETTE = {
-  ink: "#111111", // --ink
-  inkSoft: "#33332f", // --ink-soft
-  muted: "#6b675f", // --muted
-  paper: "#fafaf8", // --canvas
-  sunk: "#f2f0ec", // --canvas-sunk
-  divider: "#eae7e1", // --divider
-  accent: "#b42318", // --accent, the italic word in every section heading
+  ink: "#111111",
+  inkSoft: "#33332f",
+  muted: "#6b675f",
+  paper: "#fafaf8",
+  sunk: "#f2f0ec",
+  divider: "#eae7e1",
+  accent: "#b42318", // --accent
   white: "#ffffff",
   coffee: "#442518", // phin-sua.webp, coffee under the filter
   crema: "#fccf7e", // phin-sua.webp, the lit band of the glass
@@ -38,7 +39,7 @@ export const PALETTE = {
 } as const;
 
 /**
- * Paint: the site's icon hues (PLAY_HUES in lib/motion.ts) as hex, all at OKLCH
+ * Paint: five hues, all at OKLCH
  * lightness 0.60, so no colour on the palette reads heavier than its neighbour.
  * The first cut used the margin ramps' saturated stops, which are gradient ends,
  * not colours to stand alone: side by side on white they read as a toy.

@@ -8,7 +8,6 @@
 
 export type TrajectoryEntry = {
   id: string;
-  index: string;
   /** Shown under the period, ahead of the location: "Employment", "Freelance", "Education". */
   type: string;
   role: string;
@@ -29,7 +28,6 @@ export type TrajectoryEntry = {
 export const TRAJECTORY: TrajectoryEntry[] = [
   {
     id: "cattleya",
-    index: "01",
     type: "Full-time employment",
     role: "Full-Stack Developer",
     org: "Hoa Lan Cattleya",
@@ -50,7 +48,6 @@ export const TRAJECTORY: TrajectoryEntry[] = [
   },
   {
     id: "trieu-an",
-    index: "02",
     type: "Employment",
     role: "Mobile Front-End Developer",
     org: "Trieu An Mobile",
@@ -69,7 +66,6 @@ export const TRAJECTORY: TrajectoryEntry[] = [
   },
   {
     id: "hopper",
-    index: "03",
     type: "Employment",
     role: "R&D and Full-stack Developer",
     org: "Hopper Solution & Education",
@@ -88,7 +84,6 @@ export const TRAJECTORY: TrajectoryEntry[] = [
   },
   {
     id: "nhangonsaigon-work",
-    index: "04",
     type: "Freelance",
     role: "Freelance Front-End Developer",
     org: "NhaNgonSaiGon",
@@ -97,17 +92,16 @@ export const TRAJECTORY: TrajectoryEntry[] = [
     summary:
       "Built the frontend for a real estate listing website, including search, filters, property details and inquiry forms.",
     points: [
-      "Connected listing, search and inquiry features to the client's APIs.",
+      "Connected listing, search and inquiry features to the client’s APIs.",
       "Made pages responsive across desktop and mobile screen sizes.",
       "Improved property cards and image layouts to reduce layout shifts as content loaded.",
     ],
-    figures: [{ value: "4", label: "month freelance project" }],
+    figures: [{ value: "4-month", label: "freelance project" }],
     stack: ["React", "JavaScript", "Responsive CSS", "REST APIs"],
     link: { label: "nhangonsaigon.com.vn", href: "https://nhangonsaigon.com.vn" },
   },
   {
     id: "iuh",
-    index: "05",
     type: "Education",
     role: "Software Engineering Undergraduate",
     org: "Industrial University of Ho Chi Minh City",
@@ -121,3 +115,6 @@ export const TRAJECTORY: TrajectoryEntry[] = [
     figures: [{ value: "3.4", label: "GPA / 4.0" }],
   },
 ];
+
+export const WORK_HISTORY = TRAJECTORY.filter((entry) => entry.type !== "Education");
+export const EDUCATION = TRAJECTORY.filter((entry) => entry.type === "Education");

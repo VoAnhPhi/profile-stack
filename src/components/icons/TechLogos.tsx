@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 
 /**
- * Monochrome tech marks for the cube (marks/TileCube.tsx).
+ * Monochrome tech marks for the cube (marks/Cube.tsx).
  *
- * Deliberately separate from `Icon.tsx`. That set is hand-drawn annotation and runs
- * through the `ink-wobble` filter; these are brand marks, where a wobble reads as a
- * mistake rather than as a pen. They draw in `currentColor` and carry no brand
+ * Separate from `Icon.tsx`, whose icons say what a control does. These are brand marks.
+ * They draw in `currentColor` and carry no brand
  * palette: five brand palettes on one cube would be five objects. The cube draws
  * them in ink on white tiles.
  *

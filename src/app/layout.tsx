@@ -5,12 +5,10 @@ import { fontVariables } from "@/lib/fonts";
 import { SITE } from "@/content/site";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { Cursor } from "@/components/chrome/Cursor";
-import { Opening } from "@/components/chrome/Opening";
 import { MarkLayerMount } from "@/components/marks/MarkLayerMount";
 import { MarkLogos } from "@/components/marks/MarkLogos";
-import { InkFilter } from "@/components/icons/InkFilter";
-import { PaperField } from "@/components/playful/PaperField";
-import { CAP } from "@/components/chrome/openingPolicy";
+import { Opening } from "@/components/artboard/Opening";
+import { CAP, SEEN_KEY } from "@/components/artboard/openingPolicy";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -39,49 +37,45 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAFAF8",
+  themeColor: "#ffffff",
   colorScheme: "light",
 };
 
 /**
- * Runs before first paint, ahead of the opening's paper in the document: a session
- * that has already seen the opening, or a reader who prefers reduced motion, gets
- * the page with no paper at all rather than a flash of it until hydration.
+ * Runs before first paint. The home page opens as an artboard on a desk
+ * (components/artboard/Opening.tsx), and `opening-lock` is what draws it that way from the
+ * first frame (globals.css): set here and not in React, or the page would show at full size
+ * until hydration and then shrink. Not on any other page, not when this visit has seen it,
+ * not for a link to a section, and not for a reader who prefers reduced motion.
  *
- * So does the CV. "View CV" opens it in a new tab, which starts a session of its own,
- * and a reader who asked for the CV should not sit through the loading screen first.
- *
- * Any other visit is locked from here (`opening-lock`, globals.css): no scrolling the
- * page under the paper, and no scrollbar gutter, so the paper covers the whole window.
- * The gutter is measured as what it costs a fixed box, the paper's kind, with `stable`
- * set inline for the moment - the stylesheet that sets it may not have arrived - and
- * handed back to the page as padding so nothing under the paper changes width. Neither
- * a scratch box that scrolls nor the document's clientWidth is a measure: headless
- * Chrome reports both without the gutter it still keeps. Should the opening's own
- * script never take over, the lock lifts at the cap with the paper.
+ * While it lasts the page does not scroll, so the scrollbar's gutter goes too. Its width is
+ * measured as what it costs a fixed box, with `stable` set inline for the moment - the
+ * stylesheet that sets it may not have arrived - and handed back as padding, so nothing on
+ * the page changes width when the scrollbar returns. Neither a scratch box that scrolls nor
+ * the document's clientWidth is a measure: headless Chrome reports both without the gutter it
+ * still keeps. Should the opening's own script never take over, the lock lifts at the cap.
  */
-const OPENING_SKIP = `(function(){var d=document.documentElement,seen=false;try{seen=!!sessionStorage.getItem("opening:seen")}catch(e){}if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches||/^\\/cv\\/?$/.test(location.pathname)){d.dataset.opening="skip";return}var f=document.createElement("div");f.style.cssText="position:fixed;inset:0;visibility:hidden";d.style.scrollbarGutter="stable";d.appendChild(f);var w=innerWidth-f.getBoundingClientRect().width;d.removeChild(f);d.style.scrollbarGutter="";if(w>0)d.style.setProperty("--opening-gutter",w+"px");d.classList.add("opening-lock");setTimeout(function(){if(!d.classList.contains("is-opening"))d.classList.remove("opening-lock")},${CAP})})()`;
+const OPENING_LOCK = `(function(){var d=document.documentElement,seen=false;if(location.pathname!=="/"||location.hash)return;try{seen=!!sessionStorage.getItem("${SEEN_KEY}")}catch(e){}if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var f=document.createElement("div");f.style.cssText="position:fixed;inset:0;visibility:hidden";d.style.scrollbarGutter="stable";d.appendChild(f);var w=innerWidth-f.getBoundingClientRect().width;d.removeChild(f);d.style.scrollbarGutter="";if(w>0)d.style.setProperty("--opening-gutter",w+"px");d.classList.add("opening-lock");setTimeout(function(){if(!d.classList.contains("is-opening"))d.classList.remove("opening-lock")},${CAP})})()`;
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // The skip script writes data-opening, and the mark layer data-marks, onto
-    // <html> outside React.
+    // The script below writes a class, and the mark layer data-marks, onto <html>
+    // outside React.
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: OPENING_SKIP }} />
+        <script dangerouslySetInnerHTML={{ __html: OPENING_LOCK }} />
         {/*
-          The ground is CSS. WebGL is confined to the header's two marks, drawn by a layer that arrives in its own chunk after hydration;
-          the page itself renders and reads without it.
+          WebGL is confined to the header's two marks, drawn by a layer that arrives in its
+          own chunk after hydration; the page itself renders and reads without it.
         */}
-        <InkFilter />
         <MarkLogos />
-        <PaperField />
         <Cursor />
         <SmoothScroll>
           <Opening />
-          {children}
+          {/* What the opening scales: the page, its header included. */}
+          <div id="page">{children}</div>
           <MarkLayerMount />
         </SmoothScroll>
         <Analytics />

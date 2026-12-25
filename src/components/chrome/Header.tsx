@@ -2,18 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { SITE } from "@/content/site";
 import { Icon } from "@/components/icons/Icon";
+import { PageLink } from "@/components/ui/PageLink";
 import { registerSlot, type SlotName } from "@/components/marks/runtime";
 
-/** In the order the sections run down the home page (app/page.tsx), named as they label themselves. */
+/** Contact is the foot of every page, so its link stays on the page the reader is on. */
 const NAV = [
-  { label: "How I work", href: "/#manifesto" },
-  { label: "Experience", href: "/#trajectory" },
-  { label: "Stack", href: "/#skills" },
-  { label: "Work", href: "/#work" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Work", href: "/work", within: "/work" },
+  { label: "About", href: "/about", within: "/about" },
+  { label: "CV", href: "/cv", within: "/cv" },
+  { label: "Contact", href: "#contact", within: null },
 ];
 
 /**
@@ -29,19 +29,17 @@ const markSlot = slot("mark");
 const entrySlot = slot("entry");
 
 /**
- * Fixed header that grows a hairline and a backdrop once the reader has moved off
- * the hero, following surendarselvaraj.com.
+ * Fixed header, 64px: the mark, which leads home, four links, and the way into the studio.
+ * It takes a hairline and a backdrop once the page has moved under it. All four links fit a
+ * phone, so there is no menu to open.
  *
  * Two 3D objects bracket it, drawn by the mark layer into the slots below: the mark
  * on the left - the mascot unless the reader chose otherwise - and on the right the
  * way into the studio, where they can choose. Until the 3D chunk arrives, and on a
  * machine without WebGL, each slot shows a flat poster.
- *
- * The right slot used to be the CV. The CV now lives in the hero and in Contact:
- * the hero's button is on the first screen of the home page, and the author chose
- * the studio for this corner.
  */
 export function Header() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -53,44 +51,47 @@ export function Header() {
 
   return (
     <header
-      data-site-header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
-        scrolled
-          ? "border-b border-divider bg-canvas/80 backdrop-blur-md"
-          : "border-b border-transparent"
+      className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300 ${
+        scrolled ? "border-divider bg-canvas/90 backdrop-blur-md" : "border-transparent"
       }`}
     >
-      <div className="shell flex h-16 items-center justify-between gap-6">
-        <Link href="/" aria-label={`${SITE.nameLatin}, home`} data-cursor className="shrink-0">
+      <div className="shell flex h-16 items-center gap-1 min-[360px]:gap-4 sm:gap-6">
+        <PageLink href="/" aria-label={`${SITE.nameLatin}, home`} data-cursor className="mr-auto shrink-0">
           <span ref={markSlot} className="mark-slot">
             <Image
               src="/img/mascot/poster.webp"
               alt=""
               width={40}
               height={40}
-              priority
+              loading="eager"
               className="mark-slot__poster"
             />
           </span>
-        </Link>
+        </PageLink>
 
-        <nav aria-label="Sections" className="hidden md:block">
-          <ul className="flex items-center gap-7">
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  data-cursor
-                  className="label text-ink transition-colors duration-150 hover:text-accent"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
+        <nav aria-label="Main" className="shrink-0">
+          <ul className="flex items-center">
+            {NAV.map((item) => {
+              const current = item.within !== null && pathname.startsWith(item.within);
+              return (
+                <li key={item.label}>
+                  <PageLink
+                    href={item.href}
+                    data-cursor
+                    aria-current={current ? "page" : undefined}
+                    className={`flex h-11 items-center px-1.5 text-[0.875rem] transition-colors duration-200 hover:text-accent min-[360px]:px-2.5 min-[360px]:text-[0.9375rem] sm:px-3.5 ${
+                      current ? "text-ink underline decoration-accent decoration-2 underline-offset-[0.5em]" : "text-ink-soft"
+                    }`}
+                  >
+                    {item.label}
+                  </PageLink>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
-        <Link
+        <PageLink
           href="/studio"
           aria-label="Studio: change how this header looks"
           data-cursor
@@ -98,9 +99,9 @@ export function Header() {
           className="shrink-0"
         >
           <span ref={entrySlot} className="mark-slot">
-            <Icon name="spark" size={22} className="mark-slot__poster text-ink" />
+            <Icon name="spark" size={22} className="mark-slot__poster" />
           </span>
-        </Link>
+        </PageLink>
       </div>
     </header>
   );

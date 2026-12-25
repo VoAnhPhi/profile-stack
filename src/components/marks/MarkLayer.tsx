@@ -11,11 +11,9 @@ import { HEADER_FIT, renderEntry, renderMark } from "./registry";
 import {
   makeDrive,
   setAnchor,
-  setMarksState,
   setPointer,
   setScroll,
   setStill,
-  useOpening,
   useSlots,
 } from "./runtime";
 import { Placed, Rig, SmallMarks, nearness } from "./shared";
@@ -26,9 +24,6 @@ import { Placed, Rig, SmallMarks, nearness } from "./shared";
  * header (z-60), drawn on demand and paced by Pace below. Loaded in its own chunk
  * after hydration; until it arrives the header shows its 2D posters.
  *
- * The header draws its mark throughout, under the loading screen's paper, so it is
- * simply there when the paper lifts.
- *
  * It also pumps the inputs every mark reads - pointer, scroll, scroll speed - on
  * the GSAP ticker that already drives Lenis, so the marks lean on the same clock
  * as the page moves.
@@ -37,13 +32,12 @@ import { Placed, Rig, SmallMarks, nearness } from "./shared";
 const HEADER = makeDrive();
 const ENTRY = makeDrive();
 
-/** Tells the opening the 3D layer can draw, after its first real frame. */
+/** Clears the posters away, after the first real frame. */
 function Ready() {
   const done = useRef(false);
   useFrame(() => {
     if (done.current) return;
     done.current = true;
-    setMarksState("ready");
     document.documentElement.dataset.marks = "ready";
   });
   return null;
@@ -62,10 +56,9 @@ const HOVER_REACH = 36;
  * When the header draws.
  *
  * It drew every frame, and that was most of what the page cost sitting still: on a phone
- * at 4x slowdown, 4.5ms a frame for two 40px marks, and through the opening, under paper
- * that hides it. Now it draws while a pointer moves or
- * rests on a mark, the page scrolls or resizes, the chosen marks change or the opening
- * lifts off it, and for SETTLE after; never under the paper.
+ * at 4x slowdown, 4.5ms a frame for two 40px marks. Now it draws while a pointer moves or
+ * rests on a mark, the page scrolls or resizes or the chosen marks change, and for SETTLE
+ * after.
  *
  * Asleep, the scene's clock stops too: a breath or a twinkle picks up where it left off
  * rather than jumping ahead by the time it slept, and the first frame back gets a frame's
@@ -74,19 +67,13 @@ const HOVER_REACH = 36;
 function Pace() {
   const invalidate = useThree((state) => state.invalidate);
   const get = useThree((state) => state.get);
-  const { phase } = useOpening();
   const prefs = useHeaderPrefs();
   const slots = useSlots();
-  const covered = phase === "grace" || phase === "showing";
-  const lifting = phase === "leaving";
 
   const until = useRef(0);
   const asleep = useRef(false);
-  const coveredRef = useRef(covered);
-  const liftingRef = useRef(lifting);
 
   const wake = useCallback(() => {
-    if (coveredRef.current) return;
     until.current = performance.now() + SETTLE;
     if (!asleep.current) return;
     asleep.current = false;
@@ -96,11 +83,7 @@ function Pace() {
     invalidate();
   }, [get, invalidate]);
 
-  useEffect(() => {
-    coveredRef.current = covered;
-    liftingRef.current = lifting;
-    wake();
-  }, [covered, lifting, prefs, slots, wake]);
+  useEffect(wake, [prefs, slots, wake]);
 
   useEffect(() => {
     const events = ["pointermove", "pointerdown", "scroll", "resize"] as const;
@@ -112,10 +95,10 @@ function Pace() {
 
   useFrame(() => {
     const now = performance.now();
-    if (liftingRef.current || nearness(HEADER, HOVER_REACH) > 0 || nearness(ENTRY, HOVER_REACH) > 0) {
+    if (nearness(HEADER, HOVER_REACH) > 0 || nearness(ENTRY, HOVER_REACH) > 0) {
       until.current = now + SETTLE;
     }
-    if (!coveredRef.current && now < until.current) invalidate();
+    if (now < until.current) invalidate();
     else asleep.current = true;
   });
 
@@ -174,15 +157,15 @@ export default function MarkLayer() {
       // <canvas> element on every render, so a component there marked the layer
       // failed on every machine. A missing context is caught before this chunk
       // loads (hasWebGL) and a failed one by MarkBoundary.
-      // Short of the scrollbar's gutter while the opening has taken it away (globals.css).
       style={{
         position: "fixed",
         top: 0,
         left: 0,
-        width: "calc(100% - var(--opening-inset, 0px))",
+        width: "100%",
         height: "4rem",
         pointerEvents: "none",
         zIndex: 60,
+        viewTransitionName: "header-marks",
       }}
     >
       <Ready />

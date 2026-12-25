@@ -17,43 +17,54 @@ export type ProjectLink = {
   href: string;
 };
 
+export type Layer = {
+  name: "Interface" | "API" | "Data";
+  items: string[];
+};
+
+export type Shot = {
+  src: string;
+  caption: string;
+};
+
 export type Cover = {
   src: string;
-  /** The file's real pixel size. The case study shows the cover whole at this
-   *  ratio, so a 16:9 laptop and a 16:10 phone trio both keep every edge. */
+  /** The file's real pixel size. */
   width: number;
   height: number;
   /**
-   * The case study's band colour, picked by eye from the cover's own backdrop so
-   * the cover reads as continuing into it. A plain average of the edge pixels is
-   * only a start: SonaSpace's backdrop is lit from the top centre and darkens
-   * towards the foot, so its tone is taken at the sides, level with the band.
+   * The colour behind the cover, picked by eye from the cover's own backdrop: it is
+   * what the card shows once the screen is lifted off it.
    */
   tone: string;
-  /** Which text colour reads on `tone`. */
-  ink: "light" | "dark";
 };
 
 export type Project = {
   slug: string;
-  index: string;
   title: string;
-  /** One line for the index card. Concrete, no adjectives. */
+  /** One line for the card on the home page. Concrete, no adjectives. */
+  line: string;
+  /** What search results and link previews get. */
   summary: string;
-  /** The line under the title on the case study page. The card keeps `summary`. */
+  /** The paragraph under the title on the case study page. */
   lead: string;
   category: string;
   year: string;
   role: string;
   context: string;
   duration: string;
-  stack: string[];
-  cover: Cover | null;
+  /**
+   * What the project runs on, from the screen down. Shown behind the cover on the home
+   * page and as a table on the case study. A project without one of its own - no API, no
+   * database - says so or leaves the layer out.
+   */
+  layers: Layer[];
+  cover: Cover;
   /**
    * Set when the cover is a bare screenshot rather than a presentation mockup.
-   * The work index and the case study then draw a browser window around it, so it
-   * sits beside the device mockups the other covers already are instead of
-   * looking unfinished.
+   * `ProjectCover` then sets it in a browser window on the cover's tone, so it sits
+   * beside the device mockups the other covers already are instead of looking
+   * unfinished.
    */
   coverFrame?: "browser";
   /** Countable claims only. Every figure here is sourced from the CV. */
@@ -66,19 +77,20 @@ export type Project = {
   solution: string;
   /** Key Features. */
   features: { title: string; body: string }[];
-  gallery: string[];
+  /** All 16:10, so the grid shows each one whole. */
+  gallery: Shot[];
   links: ProjectLink[];
-  /** Margin note on the home card, in the handwriting face. First person, honest. */
+  /** Phi's own aside on the story. First person, honest. */
   note?: string;
-  /** Margin note on the case study page. */
+  /** Phi's own aside on the solution. */
   detailNote?: string;
 };
 
 export const PROJECTS: Project[] = [
   {
     slug: "sonaspace",
-    index: "01",
     title: "SonaSpace",
+    line: "Furniture shopping by room, with an AI assistant and an admin area.",
     summary:
       "An e-commerce website for furniture and home interiors. People can browse by room, add products to their cart, pay online and get help from an AI shopping assistant. There is also an admin area for managing products and orders.",
     lead:
@@ -88,25 +100,16 @@ export const PROJECTS: Project[] = [
     role: "Full-Stack Developer / Business Analyst",
     context: "4-person team",
     duration: "2-3 months",
-    stack: [
-      "React 19",
-      "TypeScript",
-      "Vite 6",
-      "Express",
-      "MySQL",
-      "JWT",
-      "Socket.IO",
-      "Cloudinary",
-      "Gemini API",
-      "MoMo",
-      "VNPay",
+    layers: [
+      { name: "Interface", items: ["React 19", "TypeScript", "Vite 6"] },
+      { name: "API", items: ["Express", "JWT", "Socket.IO", "Gemini API", "MoMo", "VNPay"] },
+      { name: "Data", items: ["MySQL", "Cloudinary"] },
     ],
     cover: {
       src: "/img/work/sonaspace/cover-home.webp",
       width: 1920,
       height: 1200,
       tone: "#2d241b",
-      ink: "light",
     },
     metrics: [
       { value: "20+", label: "backend endpoints" },
@@ -133,7 +136,7 @@ export const PROJECTS: Project[] = [
       },
       {
         title: "Ask the shopping assistant",
-        body: "Ask questions about products and compare available options using an assistant connected to the store's product information.",
+        body: "Ask questions about products and compare available options using an assistant connected to the store’s product information.",
       },
       {
         title: "Manage the storefront",
@@ -141,14 +144,14 @@ export const PROJECTS: Project[] = [
       },
     ],
     gallery: [
-      "/img/work/sonaspace/01-home.webp",
-      "/img/work/sonaspace/02-event-popup.webp",
-      "/img/work/sonaspace/03-categories.webp",
-      "/img/work/sonaspace/04-product.webp",
-      "/img/work/sonaspace/05-cart.webp",
-      "/img/work/sonaspace/06-checkout.webp",
-      "/img/work/sonaspace/07-news.webp",
-      "/img/work/sonaspace/08-admin.webp",
+      { src: "/img/work/sonaspace/01-home.webp", caption: "Home: banners, room picks and new arrivals" },
+      { src: "/img/work/sonaspace/02-event-popup.webp", caption: "Event popup: campaigns scheduled in the admin" },
+      { src: "/img/work/sonaspace/03-categories.webp", caption: "Categories, filtered by room, price and colour" },
+      { src: "/img/work/sonaspace/04-product.webp", caption: "Product page: variants, stock and add to cart" },
+      { src: "/img/work/sonaspace/05-cart.webp", caption: "Cart, with a voucher and the total" },
+      { src: "/img/work/sonaspace/06-checkout.webp", caption: "Checkout: cash on delivery or MoMo" },
+      { src: "/img/work/sonaspace/07-news.webp", caption: "News, grouped by topic" },
+      { src: "/img/work/sonaspace/08-admin.webp", caption: "Admin: products, stock, events and articles" },
     ],
     links: [
       { label: "Live site", href: "https://sona-space.vercel.app/" },
@@ -156,13 +159,13 @@ export const PROJECTS: Project[] = [
       { label: "Client source", href: "https://github.com/VoAnhPhi/SONA_SPACE-Client" },
       { label: "Server source", href: "https://github.com/VoAnhPhi/SONA_SPACE-Server" },
     ],
-    note: "A little inspiration can go a long way when you're finding something for your home.",
+    note: "A little inspiration can go a long way when you’re finding something for your home.",
     detailNote: "A useful furniture store should make it easy to move from an idea for a room to an actual order.",
   },
   {
     slug: "hospital-patient-app",
-    index: "02",
     title: "Hospital Patient App",
+    line: "Appointments, payments and patient details on a phone.",
     summary:
       "A mobile app for hospital patients. I worked on profiles, account settings and appointment lookup, including a way to check appointment details without signing in.",
     lead:
@@ -170,26 +173,18 @@ export const PROJECTS: Project[] = [
     category: "Healthcare / Mobile",
     year: "2026",
     role: "Mobile Front-End Developer",
-    context: "Hospital product team · client name withheld",
+    context: "Hospital product team, client name withheld",
     duration: "Jun - Sep 2026",
-    stack: [
-      "React Native",
-      "Expo",
-      "TypeScript",
-      "Expo Router",
-      "TanStack Query",
-      "React Hook Form",
-      "Yup",
-      "Zustand",
-      "Laravel",
-      "Jest",
+    layers: [
+      { name: "Interface", items: ["React Native", "Expo", "Expo Router", "TypeScript", "React Hook Form", "Yup", "Zustand", "Jest"] },
+      { name: "API", items: ["Laravel", "TanStack Query"] },
+      { name: "Data", items: ["The hospital’s existing systems"] },
     ],
     cover: {
       src: "/img/work/hospital-patient-app/cover.png",
       width: 1920,
       height: 1200,
       tone: "#123c82",
-      ink: "light",
     },
     metrics: [
       { value: "4", label: "workflow areas" },
@@ -222,10 +217,10 @@ export const PROJECTS: Project[] = [
       },
     ],
     gallery: [
-      "/img/work/hospital-patient-app/01-sign-in.webp",
-      "/img/work/hospital-patient-app/02-booking.webp",
-      "/img/work/hospital-patient-app/03-home-profile.webp",
-      "/img/work/hospital-patient-app/04-dark-mode.webp",
+      { src: "/img/work/hospital-patient-app/01-sign-in.webp", caption: "Sign in, registration and booking lookup" },
+      { src: "/img/work/hospital-patient-app/02-booking.webp", caption: "Booking: specialty, doctor, then a time" },
+      { src: "/img/work/hospital-patient-app/03-home-profile.webp", caption: "Home, account and patient details" },
+      { src: "/img/work/hospital-patient-app/04-dark-mode.webp", caption: "The same screens in dark mode" },
     ],
     links: [],
     note: "Healthcare should feel a little easier, even in the small things.",
@@ -233,8 +228,8 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "tomatohub",
-    index: "03",
     title: "TomatoHub",
+    line: "Relief campaigns, volunteers and donations in one place.",
     summary:
       "A team project for organising relief campaigns, managing volunteers and tracking activity. It includes QR check-ins, explainable beneficiary scoring and AI-assisted campaign drafts.",
     lead:
@@ -244,22 +239,16 @@ export const PROJECTS: Project[] = [
     role: "Full-Stack Engineer",
     context: "Hackathon team",
     duration: "6 weeks",
-    stack: [
-      "Next.js",
-      "FastAPI",
-      "PostgreSQL",
-      "SQLAlchemy",
-      "Alembic",
-      "TypeScript",
-      "Tailwind CSS",
-      "JWT",
+    layers: [
+      { name: "Interface", items: ["Next.js", "TypeScript", "Tailwind CSS"] },
+      { name: "API", items: ["FastAPI", "JWT"] },
+      { name: "Data", items: ["PostgreSQL", "SQLAlchemy", "Alembic"] },
     ],
     cover: {
       src: "/img/work/tomatohub/cover.png",
       width: 1920,
       height: 1080,
       tone: "#163556",
-      ink: "light",
     },
     metrics: [
       { value: "3", label: "user roles" },
@@ -297,8 +286,8 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "nhangonsaigon",
-    index: "04",
     title: "NhaNgonSaiGon",
+    line: "Property search with filters, listing pages and inquiries.",
     summary:
       "A property listing website where visitors can search, filter, view property details and send inquiries. I built the frontend and worked on the mobile layout and loading experience.",
     lead:
@@ -308,17 +297,20 @@ export const PROJECTS: Project[] = [
     role: "Freelance Front-End Developer",
     context: "Client project",
     duration: "Jan - Apr 2025",
-    stack: ["React", "JavaScript", "Responsive CSS", "REST API"],
+    layers: [
+      { name: "Interface", items: ["React", "JavaScript", "Responsive CSS"] },
+      { name: "API", items: ["The client’s REST API"] },
+      { name: "Data", items: ["The client’s listings"] },
+    ],
     cover: {
       src: "/img/work/nhangonsaigon/01-search.webp",
       width: 1600,
       height: 1000,
       tone: "#1f3f5c",
-      ink: "light",
     },
     coverFrame: "browser",
     metrics: [
-      { value: "4", label: "month client project" },
+      { value: "4-month", label: "client project" },
     ],
     story: [
       "Looking for a property usually begins with narrowing down a long list. Location, price and listing details matter, but so does being able to scan results comfortably, especially on a phone.",
@@ -327,7 +319,7 @@ export const PROJECTS: Project[] = [
     problem:
       "Property data is rarely uniform. Images have different dimensions, listing titles vary in length, and results arrive from an API. Without care, a page can shift as it loads or become difficult to browse on a smaller screen.",
     solution:
-      "The website uses responsive listing and detail layouts connected to the client's property APIs. Visitors can search, filter and open listings before sending an inquiry. Loading states, reserved media space and more consistent card sizes help keep the experience usable as content appears.",
+      "The website uses responsive listing and detail layouts connected to the client’s property APIs. Visitors can search, filter and open listings before sending an inquiry. Loading states, reserved media space and more consistent card sizes help keep the experience usable as content appears.",
     features: [
       {
         title: "Search and filter listings",
@@ -347,12 +339,12 @@ export const PROJECTS: Project[] = [
       },
     ],
     gallery: [
-      "/img/work/nhangonsaigon/02-new-listings.webp",
-      "/img/work/nhangonsaigon/06-results.webp",
-      "/img/work/nhangonsaigon/04-district-map.webp",
-      "/img/work/nhangonsaigon/03-listing-grid.webp",
-      "/img/work/nhangonsaigon/05-price-bands.webp",
-      "/img/work/nhangonsaigon/07-results-grid.webp",
+      { src: "/img/work/nhangonsaigon/02-new-listings.webp", caption: "New listings on the home page" },
+      { src: "/img/work/nhangonsaigon/06-results.webp", caption: "Search results under the filters" },
+      { src: "/img/work/nhangonsaigon/04-district-map.webp", caption: "A district page, with its listings on a map" },
+      { src: "/img/work/nhangonsaigon/03-listing-grid.webp", caption: "Listing grid" },
+      { src: "/img/work/nhangonsaigon/05-price-bands.webp", caption: "Main streets and price bands of a district" },
+      { src: "/img/work/nhangonsaigon/07-results-grid.webp", caption: "Results as a grid" },
     ],
     links: [{ label: "Live site", href: "https://nhangonsaigon.com.vn" }],
     note: "This was my first paid client project, and mobile details mattered more than I first expected.",
@@ -360,8 +352,8 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "ui-style-research",
-    index: "05",
     title: "UI Style Research",
+    line: "Thirteen interface styles side by side, with live previews.",
     summary:
       "A side project I use to compare interface styles, design tokens and live previews. It helps me explore visual directions without starting the research from scratch every time.",
     lead:
@@ -371,13 +363,15 @@ export const PROJECTS: Project[] = [
     role: "Front-End Developer / UI Researcher",
     context: "Personal project",
     duration: "Ongoing",
-    stack: ["React 19", "TypeScript", "Vite 6", "CSS"],
+    layers: [
+      { name: "Interface", items: ["React 19", "TypeScript", "Vite 6", "CSS"] },
+      { name: "Data", items: ["13 typed research records, shipped with the app"] },
+    ],
     cover: {
       src: "/img/work/ui-style-research/cover.png",
       width: 1586,
       height: 992,
       tone: "#1c47d4",
-      ink: "light",
     },
     metrics: [
       { value: "13", label: "interface styles" },
@@ -410,10 +404,10 @@ export const PROJECTS: Project[] = [
       },
     ],
     gallery: [
-      "/img/work/ui-style-research/02-style-grid.webp",
-      "/img/work/ui-style-research/04-evidence.webp",
-      "/img/work/ui-style-research/03-lenses.webp",
-      "/img/work/ui-style-research/01-hero.webp",
+      { src: "/img/work/ui-style-research/02-style-grid.webp", caption: "The grid of styles" },
+      { src: "/img/work/ui-style-research/04-evidence.webp", caption: "Foot of the landing page" },
+      { src: "/img/work/ui-style-research/03-lenses.webp", caption: "The five lenses each style is read through" },
+      { src: "/img/work/ui-style-research/01-hero.webp", caption: "Landing page" },
     ],
     links: [
       { label: "Live site", href: "https://interface-style-comparison.vercel.app/" },
@@ -422,7 +416,6 @@ export const PROJECTS: Project[] = [
         href: "https://github.com/VoAnhPhi/interface-style-comparison",
       },
     ],
-    note: "This portfolio's visual direction was influenced by some of the research in this tool.",
     detailNote: "Some of the visual decisions in this portfolio came from comparing ideas in this tool.",
   },
 ];

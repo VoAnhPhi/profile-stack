@@ -1,41 +1,42 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Design tokens - "the annotated proof"
+   Design tokens
 
-   Palette ported from ../built-by-phi/SPEC.md section 8. Paper base, ink text,
-   a single editorial accent used sparingly.
+   White page, one sans (Geist), one accent. The colour on the page comes from the products,
+   the objects around the opening and Phi's portrait, so the interface itself stays out of
+   their way. The one other voice is the name, set in the italic of `.wordmark` across the
+   footer, and nowhere else.
 --------------------------------------------------------------------------- */
 
 :root {
   /* surface */
-  --canvas: #fafaf8;
-  --canvas-sunk: #f2f0ec;
-  --ink: #111111;
-  --ink-soft: #33332f;
-  --muted: #6b675f;
-  --divider: #eae7e1;
+  --canvas: #ffffff;
+  --canvas-sunk: #f4f4f2;
+  --ink: #141413;
+  --ink-soft: #454440;
+  --muted: #6c6b66;
+  --divider: #e6e5e1;
   --accent: #b42318;
-  --inverse-bg: #111111;
-  --inverse-text: #f5f3ee;
+  --inverse-text: #ffffff;
+  /* What the page lies on while it is an artboard: the opening. */
+  --desk: #e4e4e1;
 
-  /* motion - two deliberately separate systems.
-     editorial never overshoots; overshoot on a block of text hurts reading.
-     playful overshoots, and is reserved for icons, notes and stickers. */
+  /* motion - editorial never overshoots and is the default; playful overshoots and
+     belongs to the cursor. */
   --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-playful: cubic-bezier(0.34, 1.9, 0.5, 1);
-  --ease-linear: cubic-bezier(0, 0, 1, 1);
-
   --dur-hover: 200ms;
   --dur-pop: 280ms;
-  --dur-reveal: 600ms;
-  --dur-scene: 1100ms;
-  --stagger: 12ms;
 
   /* rhythm */
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
-  --measure: 68ch;
-  --section-gap: clamp(6rem, 14vh, 12rem);
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --column: 70rem;
+  /* The left column of every section: its title. Everything else starts at the same
+     line to the right of it, on every page. */
+  --rail: 13rem;
+  --rail-gap: 3rem;
+  --section-gap: clamp(6.5rem, 12vw, 11rem);
 }
 
 @theme inline {
@@ -46,62 +47,38 @@
   --color-muted: var(--muted);
   --color-divider: var(--divider);
   --color-accent: var(--accent);
-  --color-inverse-bg: var(--inverse-bg);
   --color-inverse-text: var(--inverse-text);
 
-  --font-display: var(--font-fraunces);
-  --font-body: var(--font-geist);
-  --font-mono: var(--font-geist-mono);
-  --font-hand: var(--font-playpen);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
   --ease-editorial: var(--ease-editorial);
   --ease-playful: var(--ease-playful);
 
-  /* Line heights sit under 1 the way all four reference sites do.
-
-     The caps are set against the column, not the window. `.shell` stops growing
-     at 74rem, so from about 1300px up every size here is final, and the old caps
-     were drawn for a wider page than this one: on a 1184px column the name ran to
-     120px, section heads to 76px, a role title to 40px and running prose to 24px,
-     so a case study read like a poster and a heading like "Overview" set no larger
-     than the paragraph beside it. The floors are unchanged - phones were fine.
-
-     Lead then went 24 -> 20 -> 22px: 20 read small beside the 18px body copy it
-     introduces, and 22 keeps a clear step above it without returning to 24. */
-  --text-hero: clamp(2.4rem, 8.4vw, 6rem);
-  --text-hero--line-height: 0.92;
-  --text-page: clamp(2.5rem, 7vw, 5rem);
-  --text-page--line-height: 0.98;
-  --text-display: clamp(2.5rem, 6vw, 4rem);
-  --text-display--line-height: 0.98;
-  --text-title: clamp(1.75rem, 3vw, 2rem);
-  --text-title--line-height: 1.08;
-  --text-lead: clamp(1.125rem, 1.6vw, 1.375rem);
-  --text-lead--line-height: 1.5;
-  --text-label: 0.75rem;
-  --text-label--line-height: 1.2;
+  /* Five sizes. Statement opens a page; heading names a section; sub titles an item in
+     it; body is the default; small is for captions, dates and controls. */
+  --text-statement: clamp(1.875rem, 1.4rem + 1.9vw, 3rem);
+  --text-statement--line-height: 1.08;
+  --text-statement--letter-spacing: -0.035em;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.25;
+  --text-heading--letter-spacing: -0.022em;
+  --text-sub: 1.1875rem;
+  --text-sub--line-height: 1.35;
+  --text-sub--letter-spacing: -0.014em;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
 }
 
 /* ---------------------------------------------------------------------------
    Cascade layers
 
    Tailwind v4 emits its utilities inside `@layer utilities`, and an unlayered
-   rule beats every layered one regardless of specificity. Writing these resets
-   and primitives outside a layer therefore silently killed the utilities meant
-   to override them: `* { min-width: 0 }` disabled every `min-w-*` on the site,
-   and `.label` won over `text-ink`, `normal-case` and `tracking-normal`
-   everywhere they were paired.
-
-   Found by measuring, not by reading: the capability strip in Trajectory had
-   flex items 2px wide holding 56px gaps, which pushed the document 59px wider
-   than a 390px viewport.
+   rule beats every layered one regardless of specificity. Resets and primitives
+   that a utility should be able to override therefore live in a layer:
+   `* { min-width: 0 }` written outside one disabled every `min-w-*` on the site.
 --------------------------------------------------------------------------- */
 
 @layer base {
-  /* ---------------------------------------------------------------------------
-     Base
-  --------------------------------------------------------------------------- */
-
   * {
     min-width: 0;
   }
@@ -111,10 +88,9 @@
     /* Lenis handles smoothing. Native smooth scroll would fight it. */
     scroll-behavior: auto;
     /* Scroll anchoring off. Arriving at /#work from a case study, Next placed the
-       section on its 96px scroll margin and an anchoring correction then carried
-       it 162px further, under the header; with anchoring off it stays put. Every
-       image box reserves its space - blocking images leaves the page height
-       unchanged - so nothing here leans on anchoring to absorb a late shift. */
+       section on its scroll margin and an anchoring correction then carried it 162px
+       further, under the header; with anchoring off it stays put. Every image box
+       reserves its space, so nothing here leans on anchoring to absorb a late shift. */
     overflow-anchor: none;
     /* The opening locks scroll with `overflow: hidden`, which took the scrollbar
        away while it ran and gave it back on its last frame: on a Windows scrollbar
@@ -130,14 +106,25 @@
   body {
     background: var(--canvas);
     color: var(--ink);
-    font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-    /* 16px through tablets, 18px from 1440 up. The old 1.0625rem cap held body
-       copy at 16px on a 1440 laptop, which read small in a 1184px column. */
-    font-size: clamp(1rem, 1.25vw, 1.125rem);
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+    font-size: 1.0625rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  /* A lone word on the last line is the most visible wrapping defect at this measure.
+     `pretty` re-balances the last lines; where it is unsupported the paragraph wraps
+     exactly as it did before. */
+  p {
+    text-wrap: pretty;
   }
 
   /* Lenis owns scrolling on <html>. Under prefers-reduced-motion the provider
@@ -155,13 +142,6 @@
     overflow: hidden;
   }
 
-  /* A lone word on the last line - "CRM." under a full hero paragraph - is the most
-     visible wrapping defect at this measure. `pretty` re-balances the last lines;
-     where it is unsupported the paragraph wraps exactly as it did before. */
-  p {
-    text-wrap: pretty;
-  }
-
   ::selection {
     background: var(--accent);
     color: var(--canvas);
@@ -174,285 +154,1157 @@
 }
 
 @layer components {
-  /* ---------------------------------------------------------------------------
-     Type primitives
-  --------------------------------------------------------------------------- */
-
-  .font-display {
-    font-family: var(--font-fraunces), ui-serif, Georgia, serif;
-    /* SOFT and WONK are what make Fraunces playful rather than merely editorial.
-       WONK swaps in the canted terminals; SOFT rounds the corners. */
-    font-variation-settings:
-      "SOFT" 40,
-      "WONK" 1;
-    font-weight: 460;
-    letter-spacing: -0.025em;
+  /* The page column. */
+  .shell {
+    width: 100%;
+    max-width: calc(var(--column) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
-  /* The hero name: Fraunces italic in mixed case, the same voice as the italic
-     accent word in every section heading. The name used to be set in capitals,
-     where Fraunces' serifs read as a newspaper masthead; lower case is where the
-     italic has its character. SOFT goes to 100, past the headings' 40, so a name
-     this large reads as friendly rather than formal. */
-  .font-name {
-    font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  /* Phi's name. The file holds these letters only (src/fonts/README.md). */
+  .wordmark {
+    font-family: var(--font-wordmark), ui-serif, Georgia, serif;
     font-style: italic;
     font-weight: 500;
-    font-variation-settings:
-      "SOFT" 100,
-      "WONK" 1;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
 
-  .font-hand {
-    font-family: var(--font-playpen), var(--font-geist), cursive;
-    /* Floor of 1.4. Handwriting faces carry tall ascenders, and Vietnamese stacked
-       diacritics sit above them. The usual 1.15 clipping threshold is too low here. */
-    line-height: 1.45;
-    letter-spacing: 0;
+  .text-link {
+    position: relative;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition:
+      color var(--dur-hover) var(--ease-editorial),
+      text-decoration-color var(--dur-hover) var(--ease-editorial);
   }
 
-  .label {
-    font-family: var(--font-geist-mono), ui-monospace, monospace;
-    font-size: var(--text-label);
+  /* A line of text is a thin target for a thumb: this reaches past it, over no neighbour. */
+  .text-link::after {
+    content: "";
+    position: absolute;
+    inset: -0.3rem -0.25rem;
+  }
+
+  .text-link:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    border-radius: 999px;
+    border: 1px solid var(--divider);
+    font-size: 1rem;
     line-height: 1.2;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-hover) var(--ease-editorial),
+      border-color var(--dur-hover) var(--ease-editorial),
+      color var(--dur-hover) var(--ease-editorial);
+  }
+
+  .button:hover {
+    border-color: var(--ink);
+  }
+
+  .button:disabled {
+    opacity: 0.4;
+  }
+
+  .button--main {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--inverse-text);
+  }
+
+  .button--main:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* One technology. Static on purpose: this is content to scan. */
+  .chip {
+    border-radius: 0.5rem;
+    background: var(--canvas-sunk);
+    padding: 0.3rem 0.6rem;
+    font-size: var(--text-small);
+    line-height: 1.35;
+    color: var(--ink-soft);
+  }
+
+  /* A short list of label and value: who and where on the home page, role and team on a
+     case study. */
+  .facts {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .facts__pair {
+    display: contents;
+  }
+
+  .facts dt {
     color: var(--muted);
   }
 
-  /* Masked line reveals clip at the box edge. With a sub-1 line-height that edge
-     cuts diacritics off the top of characters like O with tilde. Pad the mask and
-     pull the same amount back out so layout is unchanged.
-
-     The sides need the same room once the line is italic: the foot of the slanted
-     A in "Anh" sits 0.036em left of its advance box - 3.5px at 96px - and the mask
-     was shaving it off. 0.08em clears that with margin at every size. */
-  .mask-line {
-    display: block;
-    overflow: hidden;
-    padding-top: 0.18em;
-    margin-top: -0.18em;
-    padding-bottom: 0.08em;
-    margin-bottom: -0.08em;
-    padding-inline: 0.08em;
-    margin-inline: -0.08em;
+  .facts--wide {
+    row-gap: 0.75rem;
   }
 
-  /* ---------------------------------------------------------------------------
-     Layout primitives
-  --------------------------------------------------------------------------- */
+  /* Side by side across the page, label over value. */
+  @media (min-width: 1024px) {
+    .facts--wide {
+      grid-template-columns: repeat(4, auto);
+      justify-content: space-between;
+      gap: 1rem 2rem;
+    }
 
-  /* The content column is deliberately narrower than the viewport. Measured on
-     plnty.app at 1600px, their column runs about 209-1231px, roughly 64% of the
-     window, and the bands either side are where the playful objects live. At
-     74rem this leaves ~144px a side at 1440 and ~224px at 1600. */
-  .shell {
-    width: 100%;
-    max-width: 74rem;
-    margin-inline: auto;
-    padding-inline: var(--gutter);
+    .facts--wide .facts__pair {
+      display: block;
+      max-width: 17rem;
+    }
+
+    .facts--wide dt {
+      margin-bottom: 0.25rem;
+    }
   }
 
-  .shell-narrow {
-    width: 100%;
-    max-width: 62rem;
-    margin-inline: auto;
-    padding-inline: var(--gutter);
+  /* Two or more options where one is on. Radios underneath, so it works by keyboard and
+     without script. */
+  .switch {
+    display: inline-flex;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: var(--canvas-sunk);
+    font-size: 0.9375rem;
+    line-height: 1.2;
   }
 
-  .hairline {
-    border-top: 1px solid var(--divider);
+  .switch label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding-inline: clamp(0.75rem, 3.4vw, 1rem);
+    border-radius: 999px;
+    white-space: nowrap;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      color var(--dur-hover) var(--ease-editorial),
+      background-color var(--dur-hover) var(--ease-editorial);
   }
 
-  .section {
-    padding-block: var(--section-gap);
-    scroll-margin-top: 6rem;
+  .switch label:hover {
+    color: var(--ink);
+  }
+
+  .switch input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .switch label:has(:checked) {
+    background: var(--ink);
+    color: var(--inverse-text);
+  }
+
+  .switch label:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
 /* ---------------------------------------------------------------------------
-   Paper ground
+   Section
 
-   Diamond lattice plus film grain, both static SVG tiles. Replaces a WebGL noise
-   shader that needed a GL context, a render loop, a low-power path and a
-   reduced-motion path to do the same thing. The lattice is plnty.app's, which
-   uses it behind its hero and sign-up sections.
+   Title on the left, content on the right, both on the same two lines all the way down
+   the site. The title stays in view while its section scrolls, so a reader deep in the
+   experience list still sees which list it is. Below 1024px it sits on top.
 --------------------------------------------------------------------------- */
 
-.paper-field__lattice {
-  background-color: var(--canvas);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M36 0 72 36 36 72 0 36Z' fill='none' stroke='%23111111' stroke-opacity='0.045'/%3E%3C/svg%3E");
-  background-position: center top;
-  /* Fades out below the first screen so the lattice frames the hero rather than
-     sitting under every paragraph on the page. */
-  mask-image: linear-gradient(to bottom, #000 0, #000 42vh, transparent 92vh);
+.section {
+  padding-block: calc(var(--section-gap) / 2);
+  /* An anchored title lands 6rem down, clear of the header, whatever the gap. */
+  scroll-margin-top: calc(6rem - var(--section-gap) / 2);
 }
 
-.paper-field__grain {
-  opacity: 0.5;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
+/* Follows on from the section above: parts of one text, half a gap apart. */
+.section--flow {
+  padding-top: 0;
+}
+
+.section__grid {
+  display: grid;
+  gap: 1.5rem var(--rail-gap);
+}
+
+@media (min-width: 1024px) {
+  .section__grid {
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+  }
+
+  .section__rail {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+  }
 }
 
 /* ---------------------------------------------------------------------------
-   Hero flip card
+   Page intro
 
-   A photograph on the front, paper on the back - the side of a print where the
-   note gets written. Hover turns it; click pins it, which is the half that works
-   on touch.
+   How every page opens: the statement, then what follows it on the left and the facts on
+   the right.
 --------------------------------------------------------------------------- */
 
-.hero-flip {
-  width: 100%;
-  max-width: 22rem;
-  justify-self: end;
+.intro {
+  padding-top: calc(4rem + clamp(2.5rem, 6vw, 4.5rem));
 }
 
-.hero-flip__scene {
-  perspective: 1400px;
+.intro__grid {
+  display: grid;
+  gap: 2rem 4rem;
+  margin-top: 1.75rem;
 }
 
-.hero-flip__card {
+@media (min-width: 1024px) {
+  .intro__grid {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    align-items: start;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Hero
+
+   The opening of the home page: a column of text in the middle, and three objects close
+   around it (FloatingObjects.tsx). From 1024px there is room on both sides of the text and
+   they stand there; on anything narrower they line up next to the portrait.
+--------------------------------------------------------------------------- */
+
+.hero {
+  /* The space above and below the text gives way on a short window, so more of the page
+     fits in the first screen. The gaps inside the text do not change. */
+  --hero-top: clamp(5.75rem, 11svh, 7rem);
   position: relative;
-  display: block;
+  display: grid;
+  padding: var(--hero-top) var(--gutter) clamp(3.5rem, 8svh, 5rem);
+}
+
+.hero__text {
+  position: relative;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  transform-style: preserve-3d;
-  transition: transform 780ms var(--ease-editorial);
-  cursor: pointer;
+  max-width: 36rem;
+  margin-inline: auto;
+  /* The column's empty corners must not cover an object lying there. */
+  pointer-events: none;
 }
 
-.hero-flip__scene[data-flipped="true"] .hero-flip__card {
-  transform: rotateY(180deg);
+.hero__text > * {
+  position: relative;
+  pointer-events: auto;
 }
 
-/* Under `reduce` the faces swap rather than spin. */
-.hero-flip__scene[data-reduced="true"] .hero-flip__card {
-  transition: none;
+.hero__face {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  overflow: hidden;
+  border-radius: 50%;
+  /* The photograph stands on white: multiplied over this, the circle shows on a white page. */
+  background: var(--divider);
+  isolation: isolate;
+  /* The name's label stands in this gap. */
+  margin-bottom: 2.75rem;
 }
 
-.hero-flip__face {
+.hero__face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  transition: scale 400ms var(--ease-editorial);
+}
+
+.hero__face:hover img {
+  scale: 1.11;
+}
+
+.hero__name {
+  position: relative;
+  display: inline-block;
+  margin-inline: 0.12em;
+}
+
+.hero__frame {
+  --peer: var(--accent);
+  position: absolute;
+  inset: 0 -0.14em 0 -0.08em;
+  pointer-events: none;
+}
+
+.objects {
+  position: absolute;
+  /* Moves with the portrait, which the objects line up with on a narrow screen. */
+  inset: calc(var(--hero-top) - 1.25rem) 0 0;
+}
+
+/* Picked up, over the text; put down on it, behind, where the text can still be read. */
+.objects:has(.is-held) {
+  z-index: 1;
+}
+
+.object {
+  --x: var(--narrow-x);
+  --w: calc(var(--narrow-w) * 1px);
+  position: absolute;
+  left: calc(var(--x) - var(--w) / 2);
+  top: var(--narrow-top);
+  width: var(--w);
+  aspect-ratio: var(--ratio);
+  user-select: none;
+}
+
+/* Tablets have the room for larger ones. */
+@media (min-width: 640px) {
+  .object {
+    --w: calc(var(--narrow-w) * 1.3px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .object {
+    --x: calc(50% + var(--wide-x));
+    --w: calc(var(--wide-w) * 1px);
+    top: calc(var(--wide-y) - var(--w) / var(--ratio) / 2);
+  }
+}
+
+.object__body,
+.object__bob {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.object__img {
+  width: 100%;
+  height: 100%;
+  -webkit-user-drag: none;
+}
+
+/* Each at its own pace and starting point, so no two rise together. */
+.object__bob {
+  animation: object-bob calc(5.5s + var(--i) * 0.9s) ease-in-out calc(var(--i) * -1.7s) infinite alternate;
+}
+
+.objects[data-resting] .object__bob,
+html.opening-lock .object__bob {
+  animation-play-state: paused;
+}
+
+@keyframes object-bob {
+  from {
+    translate: 0 -0.3rem;
+    rotate: -1.6deg;
+  }
+  to {
+    translate: 0 0.45rem;
+    rotate: 1.8deg;
+  }
+}
+
+.object .frame {
+  inset: -0.5rem;
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+
+.object.is-held .frame,
+.object:hover .frame {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------------------
+   Frames and cursors
+
+   What a design tool draws around a thing that is selected, and the cursors of the people
+   working on it (Frame.tsx). The colour is the holder's, `--peer`: red for the interface,
+   blue for the API, green for the data, ink for Phi.
+--------------------------------------------------------------------------- */
+
+.frame {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid var(--divider);
-  background: var(--canvas-sunk);
-  box-shadow: 0 26px 50px -30px rgba(17, 17, 17, 0.42);
-  backface-visibility: hidden;
+  border: 1.5px solid var(--peer, var(--accent));
+  pointer-events: none;
 }
 
-.hero-flip__face--back {
-  transform: rotateY(180deg);
-  background: var(--canvas);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.5rem;
-  text-align: left;
-}
-
-.hero-flip__stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--ink);
-}
-
-.hero-flip__dot {
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 999px;
-  background: var(--accent);
-}
-
-.hero-flip__note {
-  font-size: 1rem;
-  color: var(--ink-soft);
-  max-width: 24ch;
-}
-
-.hero-flip__foot {
-  border-top: 1px solid var(--divider);
-  padding-top: 0.7rem;
-}
-
-.hero-flip__hint {
+.frame > i {
   position: absolute;
-  right: 0.7rem;
-  bottom: 0.7rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  border-radius: 999px;
-  background: var(--ink);
+  width: 0.4375rem;
+  height: 0.4375rem;
+  background: var(--canvas);
+  border: 1.5px solid var(--peer, var(--accent));
+}
+
+.frame > i:nth-of-type(1) {
+  left: -0.25rem;
+  top: -0.25rem;
+}
+
+.frame > i:nth-of-type(2) {
+  right: -0.25rem;
+  top: -0.25rem;
+}
+
+.frame > i:nth-of-type(3) {
+  right: -0.25rem;
+  bottom: -0.25rem;
+}
+
+.frame > i:nth-of-type(4) {
+  left: -0.25rem;
+  bottom: -0.25rem;
+}
+
+.frame__label,
+.frame__size {
+  position: absolute;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.frame__label {
+  left: -1px;
+  bottom: calc(100% + 0.4375rem);
+  color: var(--peer, var(--accent));
+}
+
+.frame__size {
+  left: 50%;
+  top: calc(100% + 0.5rem);
+  transform: translateX(-50%);
+  padding: 0.25rem 0.375rem;
+  border-radius: 0.25rem;
+  background: var(--peer, var(--accent));
   color: var(--inverse-text);
-  padding: 0.32rem 0.66rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.frame__size:empty {
+  display: none;
+}
+
+.peer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.peer svg {
+  display: block;
+  margin: -1px;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.25));
+}
+
+.peer__name {
+  position: absolute;
+  left: 0.75rem;
+  top: 1rem;
+  padding: 0.3125rem 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--peer);
+  color: var(--inverse-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------------------
-   Manifesto portrait, two faces
+   Turning letters (ScrambleText.tsx)
 
-   Same 3D mechanics as the hero card. The aspect ratio is 3/4 rather than the
-   hero's 4/5 because both portraits were painted at 3/4 and cropping either one
-   tighter cuts the shop out of the first and the shoulders off the second.
+   Each letter's box carries the width of whatever it is showing, written by the script, so
+   the row opens and closes instead of a wide symbol sitting on its neighbours. All that is
+   needed here is boxes that can take a width and ease between two.
 --------------------------------------------------------------------------- */
 
-.portrait-flip {
-  width: 12rem;
-  perspective: 1200px;
-  rotate: -2.21911deg;
+/* While its letters turn, a row breaks only where it did before they started. */
+.scramble[data-held] {
+  white-space: nowrap;
+}
+
+.scramble-gap[data-break]::after {
+  content: "\A";
+  white-space: pre;
+}
+
+.scramble-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.scramble-ch {
+  display: inline-block;
+  text-align: center;
+  transition: width var(--dur-pop) var(--ease-editorial);
+}
+
+.scramble-ch__i {
+  display: inline-block;
+  transition:
+    color var(--dur-hover) var(--ease-editorial),
+    translate var(--dur-pop) var(--ease-playful);
+}
+
+/* ---------------------------------------------------------------------------
+   Work
+
+   The home page has two rows of two, every card the same size. The Work page has one project
+   to a row. Both lay out their gaps from `--gap-x` and `--gap-y`, which Measure.tsx shows and
+   pulls; they are registered so that it reads px.
+--------------------------------------------------------------------------- */
+
+@property --gap-x {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --gap-y {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.work-grid {
+  --gap-x: 1.75rem;
+  --gap-y: 3rem;
+}
+
+.work-grid__head {
+  margin-bottom: 2.5rem;
+}
+
+.work-grid__cards {
+  display: grid;
+  gap: var(--gap-y) var(--gap-x);
+}
+
+.work-grid__more {
+  margin-top: var(--gap-y);
+}
+
+@media (min-width: 768px) {
+  .work-grid {
+    --gap-y: clamp(3rem, 5vw, 4rem);
+  }
+
+  .work-grid__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The words under a cover wait for the layers over them to close (Stacks.tsx). */
+.work-card__words {
+  display: block;
+  opacity: calc(1 - var(--arrive) * 2.5);
+}
+
+@media (max-width: 1023px) {
+  .work-row__words {
+    opacity: calc(1 - var(--arrive) * 2.5);
+  }
+}
+
+.work-card:hover .work-card__title,
+.work-card:focus-visible .work-card__title {
+  color: var(--accent);
+}
+
+/* The Work page: one to a row, the cover and then what there is to say about it. */
+.work-list {
+  --gap-x: 3rem;
+  --gap-y: clamp(3rem, 6vw, 5rem);
+  display: grid;
+  gap: var(--gap-y);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-bottom: calc(var(--section-gap) / 2);
+}
+
+.work-row {
+  display: grid;
+  gap: 1.25rem var(--gap-x);
+}
+
+@media (min-width: 1024px) {
+  .work-row {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+    align-items: center;
+  }
+}
+
+.work-row__title {
+  transition: color var(--dur-hover) var(--ease-editorial);
+}
+
+.work-row__title:hover {
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------------
+   Covers
+
+   A project's screen on the project's own colour.
+--------------------------------------------------------------------------- */
+
+.cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: var(--tone);
+}
+
+.cover__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A bare screenshot, set in a browser window on the project's colour. */
+.cover__window {
+  position: absolute;
+  inset: 8% 9%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--canvas);
+  box-shadow: 0 1.25rem 2.5rem -1rem rgb(0 0 0 / 0.45);
+}
+
+.cover__window .cover__img {
+  flex: 1;
+  min-height: 0;
+  object-position: top;
+}
+
+.cover__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: clamp(0.875rem, 5%, 1.5rem);
+  flex: none;
+  padding-inline: 0.625rem;
+  border-bottom: 1px solid var(--divider);
+}
+
+.cover__bar > i {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--divider);
+}
+
+/* ---------------------------------------------------------------------------
+   Stacks
+
+   A cover with what the project runs on behind it: the screen, the API, the data, three
+   plates in one space (ProjectCover.tsx). Two numbers open it, each into a pose of its own:
+
+   --arrive   seen from above, the plates over one another. Written by Stacks.tsx as the card
+              comes up the page, from 1 down to 0.
+   --look     seen from the side, the plates behind one another and what is written on each
+              showing past the one in front. The pointer, the keyboard, and the switch on the
+              Work page.
+
+   At nought in both the plates lie in one plane, the screen on top, and it is the plain cover.
+   All lengths are in the cover's own width, so a small one opens just as a large one does.
+--------------------------------------------------------------------------- */
+
+@property --arrive {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --look {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Up while the space beside the card is being measured: the card lies flat for it. */
+@property --still {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --tilt-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --tilt-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.stack {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  container-type: inline-size;
+  transition:
+    --look 750ms var(--ease-editorial),
+    --still 300ms var(--ease-editorial),
+    --tilt-x 300ms ease-out,
+    --tilt-y 300ms ease-out;
+}
+
+[data-measured] .stack {
+  --still: 1;
+}
+
+.work-card:focus-visible .stack,
+.work:has([value="behind"]:checked) .stack {
+  --look: 1;
+}
+
+/* One after another down the page. Only the opening waits, not the turn after the pointer. */
+.work:has([value="behind"]:checked) .stack {
+  transition-delay: calc(var(--i) * 70ms), 0s, 0s, 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stack-link:hover .stack {
+    --look: 1;
+  }
+}
+
+/* Open, a cover reaches over what is beside it, until it has closed again. */
+[data-stack] {
+  position: relative;
+}
+
+[data-stack]:has(.stack-link:hover, .stack-link:focus-visible) {
+  z-index: 2;
+}
+
+.stack__scene,
+.plate {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.stack__scene {
+  --above: calc(var(--arrive) * (1 - var(--look)) * (1 - var(--still)));
+  transform-style: preserve-3d;
+  /* The pointer is on the card, not on what has come out of it: past the card's own edge it is
+     on whatever is there. From the side, the three together are as wide as the cover was. */
+  pointer-events: none;
+  transform: perspective(265cqi) translate(calc(var(--look) * -22cqi), calc(var(--above) * 4cqi))
+    scale(calc(1 - var(--look) * 0.21 - var(--above) * 0.14))
+    rotateX(calc(var(--above) * 52deg + var(--look) * (-8deg - var(--tilt-y) * 5deg)))
+    rotateY(calc(var(--look) * (-30deg + var(--tilt-x) * 7deg)));
+}
+
+.plate {
+  /* Closed, the plates behind would show as a hairline round the first one's corners. */
+  --open: min(1, (var(--look) + var(--above)) * 12);
+  transform: translate3d(
+    calc(var(--look) * var(--depth) * 13.5cqi),
+    0,
+    calc(var(--look) * var(--depth) * -26cqi + var(--above) * (1 - var(--depth)) * 23cqi)
+  );
+}
+
+.plate:not(.plate--interface) {
+  opacity: var(--open);
+}
+
+.plate--api .cover {
+  background: color-mix(in srgb, var(--tone) 82%, #fff);
+}
+
+/* Ruled like a table. */
+.plate--data .cover {
+  background: repeating-linear-gradient(rgb(255 255 255 / 0.1) 0 1px, transparent 1px 12.5%) color-mix(in srgb, var(--tone) 80%, #000);
+}
+
+.plate .cover {
+  height: 100%;
+  color: var(--inverse-text);
+  font-size: max(0.75rem, 2.6cqi);
+  line-height: 1.45;
+}
+
+.plate__name,
+.plate__items {
+  position: absolute;
+  right: clamp(0.375rem, 8cqi - 1rem, 4cqi);
+  text-align: right;
+}
+
+.plate__name {
+  top: 4cqi;
+  font-size: max(0.8125rem, 3.4cqi);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.plate__items {
+  bottom: 4cqi;
+  /* On a small cover, still as wide as the longest single word on it. */
+  width: max(16cqi, 4.25rem);
+}
+
+.plate__items > span {
+  display: block;
+}
+
+/* The first plate is all screen, so what it is made with goes along its foot. */
+.plate__strip {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.6cqi 3cqi;
+  background: var(--tone);
+  opacity: var(--look);
+}
+
+/* Gone before the plates meet, where the three names would lie over one another. */
+.plate .frame {
+  inset: -0.375rem;
+  opacity: clamp(0, (var(--look) + var(--above)) * 5 - 0.8, 1);
+}
+
+/* ---------------------------------------------------------------------------
+   Measured gaps (Measure.tsx)
+--------------------------------------------------------------------------- */
+
+.measure {
+  position: relative;
+}
+
+.measure__marks {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.measure__box,
+.measure__gap {
+  position: absolute;
+}
+
+.measure__gap {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--accent) 26%, transparent) 0 1px,
+    color-mix(in srgb, var(--accent) 9%, transparent) 1px 6px
+  );
+  animation: gap-open 240ms var(--ease-editorial);
+}
+
+.measure__gap[data-axis="y"] {
+  animation-name: gap-open-down;
+}
+
+.measure__gap[data-cursor] {
+  pointer-events: auto;
+  touch-action: none;
+}
+
+@keyframes gap-open {
+  from {
+    clip-path: inset(0 50%);
+  }
+}
+
+@keyframes gap-open-down {
+  from {
+    clip-path: inset(50% 0);
+  }
+}
+
+/* From edge to edge through the pointer, with a stop at each end. */
+.measure__gap > i {
+  position: absolute;
+  border: 0 solid var(--accent);
+}
+
+.measure__gap[data-axis="x"] > i {
+  inset-inline: 0;
+  top: clamp(0px, var(--at-y) - var(--from-y), 100%);
+  height: 0.5625rem;
+  margin-top: -0.28125rem;
+  border-inline-width: 1.5px;
+  background: linear-gradient(var(--accent) 0 0) center / 100% 1.5px no-repeat;
+}
+
+.measure__gap[data-axis="y"] > i {
+  inset-block: 0;
+  left: clamp(0px, var(--at-x) - var(--from-x), 100%);
+  width: 0.5625rem;
+  margin-left: -0.28125rem;
+  border-block-width: 1.5px;
+  background: linear-gradient(var(--accent) 0 0) center / 1.5px 100% no-repeat;
+}
+
+.measure__gap > span {
+  position: absolute;
+  padding: 0.25rem 0.375rem;
+  border-radius: 0.25rem;
+  background: var(--accent);
+  color: var(--inverse-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, -50%);
+}
+
+/* Clear of the ring round the pointer. */
+.measure__gap[data-axis="x"] > span {
+  left: 50%;
+  top: clamp(0.75rem, var(--at-y) - var(--from-y) - 2rem, 100% - 0.75rem);
+}
+
+.measure__gap[data-axis="y"] > span {
+  top: 50%;
+  left: clamp(1rem, var(--at-x) - var(--from-x) - 2.25rem, 100% - 1rem);
+}
+
+/* The cover travels from its card to the top of the case study. */
+::view-transition-group(.cover-morph) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--ease-editorial);
+}
+
+/* It may leave open and always lands closed: one gives way to the other early on, rather than
+   both showing at once all the way. */
+::view-transition-old(.cover-morph),
+::view-transition-new(.cover-morph) {
+  animation-duration: 180ms;
+}
+
+/* ---------------------------------------------------------------------------
+   Changing pages
+
+   From a link in the header, the page being left steps back on the desk and slides away, and
+   the next one takes its place and comes forward: two artboards side by side (Page.tsx). The
+   header stays where it is, over both. On a phone, where a page is many screens of picture
+   to move, the next page simply comes up over the last.
+--------------------------------------------------------------------------- */
+
+.page {
+  background: var(--canvas);
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  z-index: 10;
+}
+
+::view-transition-group(header-marks) {
+  z-index: 11;
+}
+
+/* The same header on both pages: swapped, not faded through itself. */
+::view-transition-old(site-header),
+::view-transition-old(header-marks) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(header-marks) {
+  animation: none;
+}
+
+::view-transition-old(.page-out) {
+  animation: 160ms linear both page-fade reverse;
+}
+
+::view-transition-new(.page-in) {
+  animation: 240ms linear 80ms both page-fade;
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  /* On the page and not on `::view-transition`, which React shrinks to nothing when only
+     named parts of the page move. */
+  html:active-view-transition-type(page-change) body {
+    background: var(--desk);
+  }
+
+  html:active-view-transition-type(page-change) .site-header {
+    background: var(--canvas);
+    border-color: var(--divider);
+    transition: none;
+  }
+
+  ::view-transition-old(.page-out),
+  ::view-transition-new(.page-in) {
+    --back: 0.6;
+    --away: calc(var(--back) * 100vw + 5vw);
+    animation: 820ms linear both page-out;
+  }
+
+  ::view-transition-old(.page-out) {
+    transform-origin: 50% var(--leaving-from, 50vh);
+  }
+
+  ::view-transition-new(.page-in) {
+    transform-origin: 50% 50vh;
+    animation-name: page-in;
+  }
+}
+
+/* One camera over two artboards that lie a gap apart: back, along, forward. A distance on the
+   desk is as much longer up close as the page is larger, so the far artboard keeps its place
+   on the desk throughout. */
+@keyframes page-out {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  30% {
+    transform: scale(var(--back));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  68% {
+    transform: translateX(calc(-1 * var(--away))) scale(var(--back));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  100% {
+    transform: translateX(calc(-1 * var(--away) / var(--back)));
+  }
+}
+
+@keyframes page-in {
+  0% {
+    transform: translateX(calc(var(--away) / var(--back)));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  30% {
+    transform: translateX(var(--away)) scale(var(--back));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  68% {
+    transform: scale(var(--back));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Gallery
+
+   The project's screens in a grid; each opens in a dialog at full size.
+--------------------------------------------------------------------------- */
+
+.gallery {
+  display: grid;
+  gap: 1.75rem 1.5rem;
 }
 
 @media (min-width: 640px) {
-  .portrait-flip {
-    width: 14rem;
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.portrait-flip__card {
-  position: relative;
+.gallery__img {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  transform-style: preserve-3d;
-  transition: transform 780ms var(--ease-editorial);
-}
-
-.portrait-flip[data-flipped="true"] .portrait-flip__card {
-  transform: rotateY(180deg);
-}
-
-.portrait-flip[data-reduced="true"] .portrait-flip__card {
-  transition: none;
-}
-
-.portrait-flip__face {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 6px;
+  height: auto;
+  border-radius: 0.75rem;
   background: var(--canvas-sunk);
-  box-shadow: 0 18px 40px -26px rgba(17, 17, 17, 0.5);
-  backface-visibility: hidden;
+  /* Most screens are white on this white page: without an edge they have none. */
+  outline: 1px solid rgb(20 20 19 / 0.1);
+  outline-offset: -1px;
 }
 
-.portrait-flip__face--back {
-  transform: rotateY(180deg);
+.viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--canvas);
+  color: var(--ink);
 }
 
-.portrait-flip__hint {
-  position: absolute;
-  right: 0.55rem;
-  bottom: 0.55rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
+.viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  animation: viewer-in 220ms var(--ease-editorial);
+}
+
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.viewer__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* The grid's own picture, already loaded, holds the place while the large one comes. */
+  background: center / contain no-repeat;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--inverse-text);
-  padding: 0.26rem 0.56rem;
+  transition: background-color var(--dur-hover) var(--ease-editorial);
+}
+
+.icon-button:hover {
+  background: var(--canvas-sunk);
 }
 
 /* ---------------------------------------------------------------------------
@@ -483,389 +1335,115 @@ img.mark-slot__poster {
   object-fit: contain;
 }
 
-html[data-marks="ready"] .mark-slot__poster {
+html[data-marks="ready"]:not(.opening-lock) .mark-slot__poster {
   opacity: 0;
 }
 
 /* ---------------------------------------------------------------------------
-   Opening
+   Opening (Opening.tsx)
 
-   The loading screen: the name and a thin running line on paper. Opening.tsx only
-   decides when it goes.
-
-   Styled to survive without JS: with scripting off it is never shown, and should
-   the script fail, the failsafe below lifts the paper at the cap. Opening.tsx
-   cancels the failsafe the moment it mounts. The inline script in layout.tsx hides
-   it before first paint for a session that has seen it, and under `reduce` it is
-   never shown at all.
+   The home page's first moments: the page itself a size smaller, an artboard on a desk. All
+   of it hangs on `opening-lock`, which an inline script puts on <html> before the first
+   paint and which comes off when the page has filled the window. So with scripting off, on a
+   second visit, or if the opening's own script never arrives, there is only the page.
 --------------------------------------------------------------------------- */
 
 .opening {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
-  background: var(--canvas);
-  pointer-events: none;
-  contain: strict;
-  /* CAP in openingPolicy.ts. */
-  animation: opening-failsafe 0s linear 6s forwards;
-}
-
-@media (scripting: none) {
-  .opening {
-    display: none;
-  }
-}
-
-@keyframes opening-failsafe {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
-html[data-opening="skip"] .opening {
   display: none;
 }
 
-.opening__name {
-  font-size: clamp(1.625rem, 2.6vw, 2.5rem);
-  line-height: 1.2;
-  color: var(--ink);
-}
-
-.opening__line {
-  position: relative;
-  width: 7.5rem;
-  height: 2px;
-  overflow: hidden;
-  background: var(--divider);
-}
-
-.opening__line::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 40%;
-  background: var(--accent);
-  animation: opening-line 1.1s ease-in-out infinite;
-}
-
-@keyframes opening-line {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(250%);
-  }
-}
-
-html.is-opening,
-html.is-opening body {
-  overflow: hidden;
-}
-
-/* From the first paint of a first visit to the paper's last frame (layout.tsx sets it,
-   Opening.tsx lifts it). The paper is fixed, and a fixed box stops short of the
-   scrollbar's gutter, which `scrollbar-gutter: stable` keeps even with the page locked:
-   a strip of plain page down the right of the paper. So the gutter goes for the while,
-   and its width comes back as padding, which keeps the page under the paper the width
-   it will be once the scrollbar returns, and as `--opening-inset`, which does the same
-   for the window-wide fixed layers. Without it, all of them stepped 7.5px as the
-   paper lifted. */
 html.opening-lock {
+  --artboard: 0.78;
+  /* The gutter, given back as padding: the page keeps the width it will have once the
+     scrollbar returns (layout.tsx). */
   overflow: hidden;
   scrollbar-gutter: auto;
   padding-right: var(--opening-gutter, 0px);
-  --opening-inset: var(--opening-gutter, 0px);
 }
 
-[data-site-header],
-[data-paper-field] {
-  right: var(--opening-inset, 0px);
+@media (max-width: 767px) {
+  html.opening-lock {
+    --artboard: 0.84;
+  }
 }
 
-/* While it runs the paper takes the pointer, so a click cannot land on a link of the
-   page hidden under it, and a drag on a phone cannot pull the page to refresh. */
-html.is-opening .opening {
-  pointer-events: auto;
+html.opening-lock body {
+  overflow: hidden;
+  background: var(--desk);
+}
+
+/* The header is fixed, and a fixed box inside a scaled one is placed by it: it stays at the
+   head of the artboard. */
+html.opening-lock #page {
+  position: relative;
+  z-index: 1;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--canvas);
+  transform: scale(var(--artboard));
+  will-change: transform;
+}
+
+html.opening-lock .opening {
+  display: block;
+  /* Takes the pointer: a click must not land on a link of the page being laid out, nor a
+     drag pull it to refresh. */
   touch-action: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .opening {
-    display: none;
-  }
-}
-
-@media (max-width: 1023px) {
-  .hero-flip {
-    justify-self: start;
-  }
-  }
-
-/* ---------------------------------------------------------------------------
-   Work cover
-
-   One flat cover per chapter; `WorkCover.tsx` has the reasons the fanned stack
-   went. Flat means flat: no perspective and no tilt, so nothing skews the
-   interface text inside the screenshot. The only motion is on hover - the card
-   rises 4px and the image eases in by 3% under its own clip.
---------------------------------------------------------------------------- */
-
-.work-cover {
-  display: block;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--canvas-sunk);
-  box-shadow:
-    0 0 0 1px rgba(17, 17, 17, 0.05),
-    0 22px 44px -26px rgba(17, 17, 17, 0.34);
-  transition:
-    translate 500ms var(--ease-editorial),
-    box-shadow 500ms var(--ease-editorial);
-}
-
-.work-cover:hover {
-  translate: 0 -4px;
-  box-shadow:
-    0 0 0 1px rgba(17, 17, 17, 0.06),
-    0 30px 56px -28px rgba(17, 17, 17, 0.4);
-}
-
-.work-cover__media {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-}
-
-.work-cover__img {
-  object-fit: cover;
-  transition: scale 700ms var(--ease-editorial);
-}
-
-.work-cover:hover .work-cover__img {
-  scale: 1.03;
-}
-
-/* Browser chrome for a cover that is a bare screenshot (`BrowserBar.tsx`). Drawn in the page's own
-   paper and divider tones rather than as a real OS window, so it frames the shot
-   without pretending to be one. */
-.browser-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 32px;
-  padding-inline: 14px;
-  background: var(--canvas);
-  border-bottom: 1px solid var(--divider);
-}
-
-.browser-bar__dots {
-  display: flex;
-  gap: 6px;
-}
-
-.browser-bar__dots > span {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--divider);
-}
-
-.browser-bar__url {
-  flex: 1;
-  /* Centred on the bar, not on the space the dots leave: pull back by the dots'
-     width so the address sits over the middle of the screenshot. */
-  margin-right: 39px;
-  text-align: center;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: var(--text-label);
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .work-cover,
-  .work-cover__img {
-    transition: none;
-  }
-  .work-cover:hover {
-    translate: none;
-  }
-  .work-cover:hover .work-cover__img {
-    scale: none;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Case study band
-
-   The top of a case study: title on the left, the cover whole on the right, on a
-   band in a colour taken from the cover's own backdrop (`Cover.tone`).
-
-   It replaced a full-width banner that was 52-64svh tall with `object-fit:
-   cover`. At 1440 that frame measured 1425x576, a 2.47:1 slot for 16:10 and 16:9
-   covers, so it cut the top and bottom off every one - the hospital app lost the
-   heads and feet of all three phones - and on a phone it cut the sides instead.
-   At 1920 it also stretched a 1586px cover to 1905px. Here the cover keeps its
-   own ratio and is drawn at about 600px, below its source width.
-
-   The cover hangs `--overhang` past the band's lower edge onto the paper. It sits
-   on the end of its grid row and a negative margin pulls it through the band's
-   padding, so the overhang is the same whatever the height of the text beside
-   it; the band's own bottom margin keeps that space clear for what follows.
---------------------------------------------------------------------------- */
-
-.case-band {
-  --overhang: clamp(2.5rem, 10vw, 4rem);
-  --band-pad: clamp(2.5rem, 5vw, 4rem);
-  /* Starts below the fixed header's h-16 rather than running up under it: the
-     header has no fill of its own and its links are ink, which all but vanish on
-     a navy or royal-blue band. */
-  margin-top: 4rem;
-  margin-bottom: var(--overhang);
-  padding-top: clamp(2.5rem, 6vw, 5rem);
-  padding-bottom: var(--band-pad);
-  background: var(--tone);
-  color: var(--band-ink);
-}
-
-/* Label and summary alphas are the lowest that hold 4.5:1 on the lightest light-
-   ink tone, UI Style Research's #1c47d4. */
-.case-band[data-ink="light"] {
-  --band-ink: var(--inverse-text);
-  --band-soft: rgba(245, 243, 238, 0.88);
-  --band-label: rgba(245, 243, 238, 0.8);
-  --band-line: rgba(245, 243, 238, 0.32);
-}
-
-.case-band[data-ink="dark"] {
-  --band-ink: var(--ink);
-  --band-soft: var(--ink-soft);
-  --band-label: #5c574f;
-  --band-line: rgba(17, 17, 17, 0.18);
-}
-
-.case-band .label {
-  color: var(--band-label);
-}
-
-/* The sticker chip is a see-through wash of its glyph's colour, made for paper. On
-   a dark band it went to a murky square with the glyph sunk in it, so it gets the
-   same wash laid over solid paper and looks as it does everywhere else. */
-.case-band[data-ink="light"] .sticker__chip {
-  background: color-mix(in oklab, currentColor 18%, var(--canvas));
-}
-
-.case-band__grid {
-  display: grid;
-  gap: clamp(2rem, 5vw, 3rem);
-}
-
-.case-band__text {
-  align-self: center;
-}
-
-.case-band__cover {
-  align-self: end;
-  margin-bottom: calc(-1 * (var(--overhang) + var(--band-pad)));
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--canvas);
-  box-shadow:
-    0 0 0 1px rgba(17, 17, 17, 0.08),
-    0 40px 80px -36px rgba(0, 0, 0, 0.55);
-}
-
-@media (min-width: 640px) {
-  .case-band__cover {
-    border-radius: 14px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .case-band {
-    --overhang: clamp(2.5rem, 7vw, 6rem);
-  }
-
-  .case-band__grid {
-    grid-template-columns: minmax(0, 5.5fr) minmax(0, 6.5fr);
-    gap: clamp(2.5rem, 4vw, 4rem);
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Line wipe
-
-   The host stays ink-coloured until SplitText has run, so if the split never
-   happens - fonts blocked, JS failed, reduced motion - the text simply reads
-   normally instead of sitting muted forever.
---------------------------------------------------------------------------- */
-
-.wipe-line {
-  position: relative;
-  color: var(--muted);
-  transition: color 200ms linear;
-}
-
-.wipe-line__fill {
-  position: absolute;
+.opening__desk {
+  position: fixed;
   inset: 0;
-  color: var(--ink);
-  pointer-events: none;
-  will-change: clip-path;
+  background: radial-gradient(circle, rgb(20 20 19 / 0.1) 1px, transparent 1.25px) 50% 50% / 1.25rem 1.25rem var(--desk);
 }
 
-/* Nested copies would recurse one level; stop them dead. */
-.wipe-line__fill .wipe-line__fill {
-  display: none;
+.opening::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2;
 }
 
-/* An accent word needs one colour in the muted base and another in the ink fill,
-   otherwise its line has nothing left to wipe. Tailwind's `text-accent` cannot do
-   this - it would paint both copies - so wiped headlines mark the word with
-   `wipe-accent` instead and the two rules below resolve it per copy. */
-.wipe-line .wipe-accent {
-  color: inherit;
+/* As large as the artboard under it. */
+.opening__board {
+  --peer: var(--ink);
+  position: fixed;
+  z-index: 3;
+  --margin: calc((1 - var(--artboard, 1)) / 2);
+  inset: calc(var(--margin) * 100%);
+  left: calc(var(--margin) * (100% - var(--opening-gutter, 0px)));
+  right: calc(var(--margin) * (100% - var(--opening-gutter, 0px)) + var(--opening-gutter, 0px));
 }
 
-.wipe-line__fill .wipe-accent {
-  color: var(--accent);
+/* On a phone the objects at the artboard's foot, and the cursors holding them, lie where the
+   size is written: it goes to the head instead, across from the name. */
+@media (max-width: 767px) {
+  .opening__board .frame__size {
+    inset: auto -1px calc(100% + 0.375rem) auto;
+    transform: none;
+  }
 }
 
-/* ---------------------------------------------------------------------------
-   Word blur
+.opening .peer {
+  position: fixed;
+}
 
-   Each word's start state, held by its class rather than written by GSAP. Tweened
-   from it, GSAP read one word's style and wrote it back before reading the next,
-   a style pass per word: ~100ms on a phone, as the opening's paper lifted. From the
-   class it reads every word once and writes them together.
---------------------------------------------------------------------------- */
-
-.blur-word {
-  opacity: 0.001;
-  transform: translateY(10px);
-  filter: blur(10px);
+/* What the cursors have yet to bring, or to draw. */
+html.opening-lock .object,
+html.opening-lock .hero__frame {
+  visibility: hidden;
 }
 
 /* ---------------------------------------------------------------------------
    CV
 
    The /cv page's sheets (CvViewer.tsx). Each is the page's own shape, so nothing
-   moves when the drawing lands, and white, as the PDF is, on the site's paper.
+   moves when the drawing lands.
 --------------------------------------------------------------------------- */
 
 .cv-sheets {
   display: grid;
   gap: 1.5rem;
-  margin-top: 2.5rem;
 }
 
 .cv-sheet {
@@ -876,10 +1454,7 @@ html.is-opening .opening {
   width: 100%;
   background: #ffffff;
   border: 1px solid var(--divider);
-  border-radius: 4px;
-  box-shadow:
-    0 1px 2px rgba(17, 17, 17, 0.04),
-    0 26px 50px -34px rgba(17, 17, 17, 0.3);
+  border-radius: 0.5rem;
 }
 
 .cv-sheet__art,
@@ -888,6 +1463,8 @@ html.is-opening .opening {
   inset: 0;
   width: 100%;
   height: 100%;
+  /* The drawn page is opaque: square, it would cover the sheet's rounded edge. */
+  border-radius: calc(0.5rem - 1px);
 }
 
 .cv-sheet__status {
@@ -986,115 +1563,11 @@ html.is-opening .opening {
 }
 
 /* ---------------------------------------------------------------------------
-   Stickers
-
-   Irregular tilt is the cheapest of plnty.app's three playfulness levers and the
-   one that survives best on an editorial ground. Amplitude stays inside +/-2deg
-   to +/-12deg; values come from a fixed table, never Math.random().
-
-   Layout and tilt live outside the scripting gate - they are how the icon looks,
-   not how it arrives. Only the entrance state is gated.
---------------------------------------------------------------------------- */
-
-.sticker {
-  display: inline-flex;
-  rotate: var(--tilt, 0deg);
-  color: var(--ink);
-}
-
-.sticker[data-accent="true"] {
-  color: var(--accent);
-}
-
-/* The tinted chip. `color-mix` against currentColor means one rule serves every
-   hue - the chip is always a wash of whatever the glyph is painted in.
-
-   The wash was 13% with a 16% ring, which measured 1.10:1 to 1.13:1 against the
-   paper - below what an eye resolves as a colour rather than as a smudge, so the
-   chips read as grey boxes whatever the glyph inside them was doing. 18% and 30%
-   put the tint and its edge where they were always meant to be. */
-.sticker__chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in oklab, currentColor 18%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 30%, transparent);
-  transition:
-    background var(--dur-hover) var(--ease-editorial),
-    box-shadow var(--dur-hover) var(--ease-editorial);
-}
-
-a:hover .sticker__chip,
-.group:hover .sticker__chip {
-  background: color-mix(in oklab, currentColor 28%, transparent);
-}
-
-/* ---------------------------------------------------------------------------
-   Reveal
-
-   Gated on `scripting: enabled` rather than on a class added by an inline script.
-   The script version worked, but mutating `documentElement.classList` before
-   hydration changes an attribute React rendered, and React 19 reports that as a
-   hydration mismatch. This media feature answers exactly the same question with
-   no script and no mismatch.
-
-   Where `scripting` is unsupported the block simply never applies, so content
-   renders visible and un-animated. That is the right direction to fail in.
---------------------------------------------------------------------------- */
-
-@media (scripting: enabled) {
-
-  [data-reveal] {
-    opacity: 0;
-    transform: translate3d(0, var(--reveal-y, 24px), 0);
-    transition:
-      opacity var(--dur-reveal) var(--ease-editorial) var(--reveal-delay, 0ms),
-      transform var(--dur-reveal) var(--ease-editorial) var(--reveal-delay, 0ms);
-    will-change: transform, opacity;
-  }
-
-  [data-reveal][data-ease="playful"] {
-    transition-timing-function: var(--ease-playful);
-    transition-duration: var(--dur-pop);
-  }
-
-  [data-reveal][data-inview="true"] {
-    opacity: 1;
-    transform: none;
-    /* Drop the compositor hint once the element has settled. Leaving will-change on
-       permanently keeps a layer alive for every revealed node on the page. */
-    will-change: auto;
-  }
-
-  .sticker[data-reveal] {
-    transform: translate3d(0, var(--reveal-y, 5px), 0) scale(0.86);
-  }
-
-  .sticker[data-reveal][data-inview="true"] {
-    transform: none;
-    scale: 1;
-  }
-
-  /* A first visit: the hero is under the opening's paper, so its entrance would play
-     unseen, and on a slow phone it waited for a script seconds behind the paper. It
-     is drawn in place from the first paint instead. Opening.tsx marks the opening
-     done, so a later visit to the home page in the same session gets the entrance,
-     as a session that skips the opening always does. */
-  html:not([data-opening]) #top [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-    will-change: auto;
-  }
-}
-
-/* ---------------------------------------------------------------------------
    Reduced motion
 
-   The model here is surendarselvaraj.com, verified under
-   `prefers-reduced-motion: reduce`: Lenis detached, transitions collapsed, and
-   content still fully revealed. Components additionally guard in JS - CSS alone
-   cannot stop a GSAP timeline or a WebGL render loop.
+   Lenis detaches, and every transition and entrance lands at its end at once: the switch
+   still lifts the screens, it just does not travel. CSS alone cannot stop a GSAP timeline
+   or a WebGL render loop, so those components guard in JS as well.
 --------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1102,138 +1575,17 @@ a:hover .sticker__chip,
   *::before,
   *::after {
     animation-duration: 1e-06s !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1e-06s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 
-  /* Anything that animates in must be visible without its animation. */
-  [data-reveal],
-  [data-reveal] * {
-    opacity: 1 !important;
-    transform: none !important;
-    clip-path: none !important;
-    filter: none !important;
-  }
-
-  /* Except the turns that make a two-faced card: they are how it is built, not
-     how it moves. Wiped by the rule above, the hero card's back face stood
-     unturned in front of the photograph, and a reader under `reduce` saw the
-     note side on first paint and could not turn it back. */
-  [data-reveal] .hero-flip__face--back,
-  [data-reveal] .portrait-flip__face--back,
-  [data-reveal] .hero-flip__scene[data-flipped="true"] .hero-flip__card,
-  [data-reveal] .portrait-flip[data-flipped="true"] .portrait-flip__card {
-    transform: rotateY(180deg) !important;
-  }
-}
-
-
-/* ---------------------------------------------------------------------------
-   Skills board
-
-   One chip per technology instead of `A · B · C` strings. Chips are individually
-   hoverable - the author asked for the small items to be interactive - and
-   hovering a group dims the others so one layer can be read on its own.
---------------------------------------------------------------------------- */
-
-.skills-board {
-  display: grid;
-  gap: 1.75rem;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-}
-
-.skills-group__inner {
-  height: 100%;
-  border-top: 1px solid var(--divider);
-  padding-top: 1rem;
-  transition: opacity 260ms var(--ease-editorial);
-}
-
-.skills-board[data-dim="true"] .skills-group__inner[data-muted="true"] {
-  opacity: 0.4;
-}
-
-.skills-group__inner[data-focus="true"] {
-  border-top-color: var(--ink);
-}
-
-.skills-chip {
-  --lift: 0px;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-  padding: 0.4rem 0.6rem;
-  border-radius: 999px;
-  border: 1px solid var(--divider);
-  background: var(--canvas);
-  color: var(--ink-soft);
-  rotate: var(--tilt, 0deg);
-  translate: 0 var(--lift);
-  cursor: default;
-  transition:
-    translate var(--dur-pop) var(--ease-playful),
-    rotate var(--dur-pop) var(--ease-playful),
-    border-color var(--dur-hover) var(--ease-editorial),
-    color var(--dur-hover) var(--ease-editorial),
-    box-shadow var(--dur-hover) var(--ease-editorial);
-}
-
-@media (hover: hover) {
-  .skills-chip:hover {
-    --lift: -3px;
-    rotate: 0deg;
-    border-color: var(--ink);
-    color: var(--ink);
-    box-shadow: 0 8px 16px -10px rgba(17, 17, 17, 0.35);
-  }
-}
-
-/* -----------------------------------------------------------------------------
-   Pointer scramble, on the hero type and every section heading
-
-   The character box carries the width of whatever glyph it is currently showing,
-   written by JS. It used to be pinned to the letter's own width so a substitution
-   could not reflow the line, which meant a 102px `&` sat inside a 78px box and
-   overhung its neighbours; the row easing open and closed is the better answer.
-   Everything here just has to make that box addressable and let the width, colour
-   and nudge ease rather than snap.
-   -------------------------------------------------------------------------- */
-
-.scramble-word {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-/* The accessible copy exists for assistive tech. Leaving it selectable as well meant
-   a reader dragging across a heading copied the sentence twice - aria-hidden governs
-   the accessible name, not the selection. The visible layer keeps the selection,
-   because that is the one the reader can see themselves highlighting. */
-.scramble-sr {
-  user-select: none;
-}
-
-.scramble-ch {
-  display: inline-block;
-  text-align: center;
-  /* The box carries the width of whatever glyph it currently shows, written by JS.
-     Easing it is what lets the row breathe when a letter becomes a symbol instead
-     of the symbol overhanging a box pinned to the letter it replaced. */
-  transition: width var(--dur-pop) var(--ease-editorial);
-}
-
-.scramble-ch__i {
-  display: inline-block;
-  transition:
-    color var(--dur-hover) var(--ease-editorial),
-    translate var(--dur-pop) var(--ease-playful);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scramble-ch,
-  .scramble-ch__i {
-    transition: none;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
@@ -1264,4 +1616,15 @@ html.ink-cursor
   ),
 html.ink-cursor [contenteditable]:not([contenteditable="false"]) * {
   cursor: auto !important;
+}
+
+/* An open dialog sits in the browser's top layer, over anything a page can draw, the dot
+   included. The system cursor comes back inside it. */
+html.ink-cursor dialog,
+html.ink-cursor dialog * {
+  cursor: auto !important;
+}
+
+html.ink-cursor dialog :is(button, a) {
+  cursor: pointer !important;
 }

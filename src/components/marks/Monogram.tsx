@@ -8,7 +8,7 @@ import { Ink, PALETTE, Toon, aim, leanOf, span, type MarkProps } from "./shared"
 import { P_GLYPH } from "./monogramGlyph";
 
 /**
- * C - the P of the hero name, extruded: the same Fraunces italic, the same soft,
+ * C - the P of the written name, extruded: the same Fraunces italic, the same soft,
  * wonky terminals, in the accent the section headings use for their italic word.
  *
  * The loader fills it from the foot up like a glass - an empty letter in the divider

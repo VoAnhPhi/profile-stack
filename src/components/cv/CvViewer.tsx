@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentLoadingTask, PDFPageProxy, RenderTask } from "pdfjs-dist";
+import { pageSettled } from "@/components/ui/pageChange";
 import { SITE } from "@/content/site";
 
 /**
- * The CV, drawn from the PDF itself onto sheets of the site's paper.
+ * The CV, drawn from the PDF itself onto white sheets.
  *
  * pdf.js rather than the browser's own viewer: Chrome on Android has none and downloads
  * the file instead, and a viewer of our own keeps the reader on the site. Rather than
@@ -59,6 +60,9 @@ export function CvViewer() {
         const loaded = await Promise.all(
           Array.from({ length: doc.numPages }, (_, index) => doc.getPage(index + 1)),
         );
+        // Fetched while the page slides in, drawn once it has: drawing a sheet takes long
+        // enough to drop frames.
+        await pageSettled();
         if (!cancelled) setPages(loaded);
       } catch {
         if (!cancelled) setStatus("failed");
@@ -239,13 +243,13 @@ export function CvViewer() {
           {/* Filled by the effect above, never by React: canvas, text and links. */}
           <div data-art className="cv-sheet__art" />
           {index === 0 && status !== "ready" ? (
-            <p className="label cv-sheet__status">
+            <p className="cv-sheet__status text-muted">
               {status === "loading" ? (
                 <>
                   <span className="cv-sheet__wait">Getting the CV ready</span>
                   {/* Without script nothing draws: the file itself is the way in. */}
                   <noscript>
-                    <a href={SITE.cvPath} className="underline underline-offset-4">
+                    <a href={SITE.cvPath} className="text-link">
                       Open the PDF
                     </a>
                   </noscript>
@@ -253,7 +257,7 @@ export function CvViewer() {
               ) : (
                 <>
                   The CV could not be drawn here.{" "}
-                  <a href={SITE.cvPath} className="underline underline-offset-4">
+                  <a href={SITE.cvPath} className="text-link">
                     Open the PDF
                   </a>
                 </>

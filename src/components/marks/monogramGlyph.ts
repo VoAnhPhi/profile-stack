@@ -1,8 +1,8 @@
 /**
- * The capital P of the hero name, as an outline in font units (2000 per em, y up).
+ * The capital P of the written name, as an outline in font units (2000 per em, y up).
  *
- * Cut from the Fraunces italic the site already loads, pinned to the axes `.font-name`
- * sets - wght 500, SOFT 100, WONK 1 - at opsz 96, the size the name renders at. The
+ * Cut from Fraunces italic at the wordmark's own settings - wght 500, SOFT 100, WONK 1
+ * (src/fonts/README.md) - at opsz 96, the cut for large sizes. The
  * stem and the bowl ship as two overlapping contours in the variable font; they were
  * merged with fontTools' removeOverlaps before export, because extruding overlapping
  * contours leaves coincident caps and interior walls inside the solid.

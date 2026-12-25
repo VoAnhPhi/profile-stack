@@ -1,7 +1,6 @@
 "use client";
 
 import { Component, type ReactNode } from "react";
-import { setMarksState } from "./runtime";
 
 /**
  * Keeps a failure in the 3D layer inside it. A context that cannot be created, or a
@@ -16,7 +15,7 @@ export class MarkBoundary extends Component<{ children: ReactNode }, { failed: b
   }
 
   componentDidCatch(error: unknown) {
-    setMarksState("failed");
+    delete document.documentElement.dataset.marks;
     console.warn("3D marks turned off:", error);
   }
 

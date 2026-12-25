@@ -315,11 +315,9 @@ export function Cursor() {
       }
     };
 
-    // A label can change under a still pointer: the flip cards turn over on hover
-    // and swap "Turn it over" for "Turn back" a render after the pointer arrives.
-    // No pointer event fires for that, so watch the hovered element. Only that
-    // one: the card swaps back as the pointer leaves, and a stale watch would
-    // reopen the pill over whatever the pointer moved on to.
+    // A label can change under a still pointer, and no pointer event fires for that, so
+    // watch the hovered element. Only that one: a stale watch would reopen the pill over
+    // whatever the pointer moved on to.
     const watcher = new MutationObserver(() => {
       if (target) resolve(target);
     });
@@ -449,7 +447,7 @@ export function Cursor() {
           {/* paint-order puts the 2px paper stroke under the fill, so only its outer 1px shows. */}
           <path ref={pillPathRef} d={RING} className="fill-ink stroke-canvas" strokeWidth={2} paintOrder="stroke" opacity={0} />
         </svg>
-        <span ref={labelRef} className="label absolute left-0 top-0 whitespace-nowrap text-inverse-text opacity-0" />
+        <span ref={labelRef} className="absolute left-0 top-0 whitespace-nowrap text-[0.8125rem] leading-none text-inverse-text opacity-0" />
       </div>
       <div
         ref={dotRef}

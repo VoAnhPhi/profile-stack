@@ -3,25 +3,20 @@
 import { useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { MarkBoundary } from "./MarkBoundary";
-import { hasWebGL, setMarksState } from "./runtime";
+import { hasWebGL, useOpened } from "./runtime";
 
 /**
- * three.js never renders on the server and never sits in the main bundle: the mark
- * layer is its own chunk, fetched once the page has loaded. The header's posters and
- * the opening's paper cover the gap. Without WebGL the chunk is never fetched and the
- * posters stay.
+ * three.js never renders on the server and never sits in the main bundle: the mark layer is
+ * its own chunk, and the header's posters cover the gap. Without WebGL the chunk is never
+ * fetched and the posters stay.
  *
- * Once the page has loaded, not as soon as it hydrates: the chunk is a quarter of a
- * megabyte, and on a phone it was fetched alongside the fonts and images the first
- * screen was still waiting on. The opening holds its count's last points for it, and
- * never past the cap, so a slow connection gets the paper and the count either way.
+ * Once the page has loaded and the opening is over, not as soon as it hydrates: the chunk is
+ * a quarter of a megabyte, and on a phone it was fetched alongside the fonts and images the
+ * first screen was still waiting on.
  */
 const MarkLayer = dynamic(
   async () => {
-    if (!hasWebGL()) {
-      setMarksState("failed");
-      return () => null;
-    }
+    if (!hasWebGL()) return () => null;
     return import("./MarkLayer");
   },
   { ssr: false },
@@ -39,5 +34,7 @@ export function MarkLayerMount() {
     () => false,
   );
 
-  return <MarkBoundary>{loaded && <MarkLayer />}</MarkBoundary>;
+  const opened = useOpened();
+
+  return <MarkBoundary>{loaded && opened && <MarkLayer />}</MarkBoundary>;
 }

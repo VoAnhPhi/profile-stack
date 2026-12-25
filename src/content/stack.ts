@@ -1,7 +1,7 @@
 /**
  * Skills, grouped by layer rather than dumped as one wall of logos.
  *
- * Each group carries a margin note saying honestly where it sits. A stack list that
+ * Each group carries a note saying honestly where it sits. A stack list that
  * grades everything the same is the kind of unsourced claim this site is arguing
  * against.
  */
@@ -10,7 +10,7 @@ export type StackGroup = {
   id: string;
   title: string;
   items: string[];
-  /** Handwriting-face annotation. Honest about depth, not promotional. */
+  /** Honest about depth, not promotional. */
   note?: string;
 };
 

@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
  * The state the header marks run on, shared by three owners that load separately:
  *
  *   Header        registers the two 40px slots the marks draw into
- *   Opening       runs the opening in the main bundle, before three.js arrives
+ *   Opening       lays the home page out in the main bundle, before three.js arrives
  *   MarkLayer     draws everything, in its own chunk, once three.js is in
  *
  * No three.js here, on purpose: this module ships in the main bundle with the
@@ -12,7 +12,7 @@ import { useSyncExternalStore } from "react";
  * nothing while the 3D chunk is still on its way.
  *
  * Per-frame values live in plain mutable objects read inside useFrame. Only the
- * few things React must re-render on - slots, the opening's phase - go through
+ * few things React must re-render on - slots, the end of the opening - go through
  * useSyncExternalStore.
  */
 
@@ -100,69 +100,31 @@ export function useSlots(): Slots {
 /* The opening                                                                  */
 
 /**
- *   grace    the loading screen, before the opening's script has run
- *   showing  waiting for the page
- *   leaving  the paper fades
- *   done     the page is the reader's
+ * Whether the page is still being laid out (artboard/Opening.tsx). The 3D layer waits for it:
+ * fetched and compiled in the middle of it, it cost the opening its smoothness, and the page
+ * is half size then, with the header's slots nowhere near the header.
  */
-export type OpeningPhase = "grace" | "showing" | "leaving" | "done";
+let opened = false;
+const openedListeners = new Set<() => void>();
 
-/**
- * How the last run went, for the studio to explain: the page came in, or it was cut off
- * at the cap with the page still loading.
- */
-export type OpeningReport = Readonly<{
-  outcome: "shown" | "capped";
-  readyAt: number;
-  shownFor: number;
-}>;
-
-type OpeningState = Readonly<{ phase: OpeningPhase; report: OpeningReport | null }>;
-
-/**
- * What the server rendered with, and so what hydration must see. Not the live
- * state: a page segment can hydrate after Opening's effect has moved the phase on,
- * and a live read there would disagree with the server's HTML - the studio's
- * replay button, for one, renders `disabled` from this phase.
- */
-const INITIAL_OPENING: OpeningState = { phase: "grace", report: null };
-
-let opening: OpeningState = INITIAL_OPENING;
-const openingListeners = new Set<() => void>();
-
-export function setOpening(patch: Partial<OpeningState>) {
-  opening = { ...opening, ...patch };
-  openingListeners.forEach((listener) => listener());
+export function setOpened() {
+  opened = true;
+  openedListeners.forEach((listener) => listener());
 }
 
-export function getOpening(): OpeningState {
-  return opening;
-}
+const isOpened = () => opened || !document.documentElement.classList.contains("opening-lock");
 
-function subscribeOpening(listener: () => void) {
-  openingListeners.add(listener);
-  return () => {
-    openingListeners.delete(listener);
-  };
-}
-
-export function useOpening(): OpeningState {
-  return useSyncExternalStore(subscribeOpening, getOpening, () => INITIAL_OPENING);
-}
-
-/**
- * Whether the mark layer can draw. Opening counts it as part of the load: the
- * first screen is not ready while its header is still empty. "failed" (no WebGL)
- * counts as ready, so a machine that cannot draw is never held to the cap.
- */
-let marksState: "loading" | "ready" | "failed" = "loading";
-
-export function setMarksState(state: "ready" | "failed") {
-  marksState = state;
-}
-
-export function getMarksState() {
-  return marksState;
+export function useOpened(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      openedListeners.add(listener);
+      return () => {
+        openedListeners.delete(listener);
+      };
+    },
+    isOpened,
+    () => false,
+  );
 }
 
 /**
@@ -177,25 +139,4 @@ export function hasWebGL() {
   } catch {
     return false;
   }
-}
-
-/**
- * A replay request from the studio: the same opening, against a simulated load
- * that completes at `readyAt` ms. Opening listens; the studio only asks.
- */
-type Replay = Readonly<{ readyAt: number; id: number }>;
-let replay: Replay | null = null;
-const replayListeners = new Set<(request: Replay) => void>();
-
-export function requestReplay(readyAt: number) {
-  replay = { readyAt, id: (replay?.id ?? 0) + 1 };
-  const request = replay;
-  replayListeners.forEach((listener) => listener(request));
-}
-
-export function onReplay(listener: (request: Replay) => void) {
-  replayListeners.add(listener);
-  return () => {
-    replayListeners.delete(listener);
-  };
 }
